@@ -94,7 +94,7 @@ table fact_notice_of_departure
 		lineageTag: 3c2ece90-98e4-437a-92ff-765103b34b83
 
 	/// Notices page headline sentence.
-	measure 'Enh Notices Headline' = FORMAT ( [Enh Notices], "#,##0" ) & " notices tracked, " & FORMAT ( [Enh Notices Median Days], "#,##0" ) & " days to decide at the median. " & FORMAT ( [Enh Notices Open], "#,##0" ) & " are still open, " & FORMAT ( [Enh Notices Open Over A Year], "#,##0" ) & " for over a year."
+	measure 'Enh Notices Headline' = VAR n = COALESCE ( [Enh Notices], 0 ) VAR md = [Enh Notices Median Days] VAR o = COALESCE ( [Enh Notices Open], 0 ) VAR oy = COALESCE ( [Enh Notices Open Over A Year], 0 ) RETURN FORMAT ( n, "#,##0" ) & IF ( n = 1, " notice tracked", " notices tracked" ) & IF ( ISBLANK ( md ), ". None decided yet. ", ", " & FORMAT ( md, "#,##0" ) & IF ( md = 1, " day", " days" ) & " to decide at the median. " ) & FORMAT ( o, "#,##0" ) & IF ( o = 1, " is still open", " are still open" ) & IF ( o = 0, ".", ", " & FORMAT ( oy, "#,##0" ) & " for over a year." )
 		displayFolder: Enhanced
 		lineageTag: 4ecce9e5-06bd-48be-8d93-78cce3f225b7
 
@@ -104,17 +104,17 @@ table fact_notice_of_departure
 		lineageTag: 63babe63-6466-4b1b-8d08-fb06ca7293c6
 
 	/// Subtitle for the still-open card.
-	measure 'Enh Notices Open Note' = FORMAT ( [Enh Notices Open Over A Year], "#,##0" ) & " of them for more than a year"
+	measure 'Enh Notices Open Note' = VAR oy = COALESCE ( [Enh Notices Open Over A Year], 0 ) RETURN FORMAT ( oy, "#,##0" ) & " of them for more than a year"
 		displayFolder: Enhanced
 		lineageTag: 7150974a-f51d-43f6-8bde-20e72e9df72e
 
 	/// Subtitle for the tracked card.
-	measure 'Enh Notices Since Note' = "Since " & [Enh Notices First Year]
+	measure 'Enh Notices Since Note' = VAR y = YEAR ( CALCULATE ( MIN ( fact_notice_of_departure[submission_date] ), fact_notice_of_departure[deleted_ind] = FALSE ) ) RETURN IF ( ISBLANK ( y ), "", "Since " & y )
 		displayFolder: Enhanced
 		lineageTag: 0797e779-445c-4b2f-9eea-277a84d2f12a
 
 	/// Subtitle for the median card.
-	measure 'Enh Notices Decided Note' = "For the " & FORMAT ( CALCULATE ( COUNTROWS ( fact_notice_of_departure ), fact_notice_of_departure[deleted_ind] = FALSE, fact_notice_of_departure[is_decided] = 1 ), "#,##0" ) & " determined notices"
+	measure 'Enh Notices Decided Note' = VAR d = COALESCE ( CALCULATE ( COUNTROWS ( fact_notice_of_departure ), fact_notice_of_departure[deleted_ind] = FALSE, fact_notice_of_departure[is_decided] = 1 ), 0 ) RETURN "For the " & FORMAT ( d, "#,##0" ) & IF ( d = 1, " determined notice", " determined notices" )
 		displayFolder: Enhanced
 		lineageTag: 5a59ccd1-b12b-4a7f-b39c-6202fe8427d7
 
