@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Major Mines Projects (MDP v2) - Optimized"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a3c45026-1cb0-4346-b652-dfdc90b56062"
+  }
+}
