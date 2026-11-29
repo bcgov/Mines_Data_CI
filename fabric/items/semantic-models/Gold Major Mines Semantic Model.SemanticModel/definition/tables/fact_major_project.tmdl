@@ -266,6 +266,90 @@ table fact_major_project
 		displayFolder: Enhanced
 		lineageTag: c0fdc22f-b902-4bb3-a48c-60292f0c4007
 
+	measure 'MDP Active Filters' = VAR _Stage = IF ( ISFILTERED ( fact_major_project[proxy_stage] ), "Stage: " & IF ( COUNTROWS ( VALUES ( fact_major_project[proxy_stage] ) ) > 2, COUNTROWS ( VALUES ( fact_major_project[proxy_stage] ) ) & " selected", CONCATENATEX ( VALUES ( fact_major_project[proxy_stage] ), IF ( ISBLANK ( fact_major_project[proxy_stage] ), "(none)", fact_major_project[proxy_stage] & "" ), ", " ) ) ) VAR _Region = IF ( ISFILTERED ( dim_mine[mine_region_desc] ), "Region: " & IF ( COUNTROWS ( VALUES ( dim_mine[mine_region_desc] ) ) > 2, COUNTROWS ( VALUES ( dim_mine[mine_region_desc] ) ) & " selected", CONCATENATEX ( VALUES ( dim_mine[mine_region_desc] ), IF ( ISBLANK ( dim_mine[mine_region_desc] ), "(none)", dim_mine[mine_region_desc] & "" ), ", " ) ) ) VAR _Lead = IF ( ISFILTERED ( fact_major_project[project_lead_name] ), "Lead: " & IF ( COUNTROWS ( VALUES ( fact_major_project[project_lead_name] ) ) > 2, COUNTROWS ( VALUES ( fact_major_project[project_lead_name] ) ) & " selected", CONCATENATEX ( VALUES ( fact_major_project[project_lead_name] ), IF ( ISBLANK ( fact_major_project[project_lead_name] ), "(none)", fact_major_project[project_lead_name] & "" ), ", " ) ) ) VAR _MAorEMA = IF ( ISFILTERED ( fact_major_project[act_group] ), "MA or EMA: " & IF ( COUNTROWS ( VALUES ( fact_major_project[act_group] ) ) > 2, COUNTROWS ( VALUES ( fact_major_project[act_group] ) ) & " selected", CONCATENATEX ( VALUES ( fact_major_project[act_group] ), IF ( ISBLANK ( fact_major_project[act_group] ), "(none)", fact_major_project[act_group] & "" ), ", " ) ) ) VAR _Mine = IF ( ISFILTERED ( dim_mine[mine_name] ), "Mine: " & IF ( COUNTROWS ( VALUES ( dim_mine[mine_name] ) ) > 2, COUNTROWS ( VALUES ( dim_mine[mine_name] ) ) & " selected", CONCATENATEX ( VALUES ( dim_mine[mine_name] ), IF ( ISBLANK ( dim_mine[mine_name] ), "(none)", dim_mine[mine_name] & "" ), ", " ) ) ) VAR _Project = IF ( ISFILTERED ( fact_major_project[project_summary_title] ) && COUNTROWS ( VALUES ( fact_major_project[project_summary_title] ) ) < CALCULATE ( COUNTROWS ( VALUES ( fact_major_project[project_summary_title] ) ), FILTER ( ALL ( fact_major_project[project_summary_title] ), NOT fact_major_project[project_summary_title] IN {"test"} ) ), "Project: " & IF ( COUNTROWS ( VALUES ( fact_major_project[project_summary_title] ) ) > 2, COUNTROWS ( VALUES ( fact_major_project[project_summary_title] ) ) & " selected", CONCATENATEX ( VALUES ( fact_major_project[project_summary_title] ), IF ( ISBLANK ( fact_major_project[project_summary_title] ), "(none)", fact_major_project[project_summary_title] & "" ), ", " ) ) ) VAR _Year = IF ( ISFILTERED ( dim_date[year] ), "Year: " & IF ( COUNTROWS ( VALUES ( dim_date[year] ) ) > 2, COUNTROWS ( VALUES ( dim_date[year] ) ) & " selected", CONCATENATEX ( VALUES ( dim_date[year] ), IF ( ISBLANK ( dim_date[year] ), "(none)", dim_date[year] & "" ), ", " ) ) ) VAR _dt = IF ( ISFILTERED ( dim_date[full_date] ), "Submitted: " & FORMAT ( MIN ( dim_date[full_date] ), "d mmm yyyy" ) & " to " & FORMAT ( MAX ( dim_date[full_date] ), "d mmm yyyy" ) ) VAR _t = FILTER ( { _Stage, _Region, _Lead, _MAorEMA, _Mine, _Project, _Year, _dt }, [Value] <> "" ) RETURN IF ( COUNTROWS ( _t ) = 0, "No filters applied. Showing all projects.", "Filtered to:   " & CONCATENATEX ( _t, [Value], "     |     " ) )
+		displayFolder: MDP v2
+		lineageTag: 3bd963b2-17d4-4181-8f15-36ebead9ff08
+
+	measure 'MDP OP Table Title' = "Open projects (" & FORMAT ( COALESCE ( [Enh Open Projects], 0 ), "#,0" ) & "), longest open first"
+		displayFolder: MDP v2
+		lineageTag: 1dba669e-8e2a-4eec-8303-f10d963f1b2f
+
+	measure 'MDP TG Headline' = "How long completed projects took, and where the time went."
+		displayFolder: MDP v2
+		lineageTag: f692462f-989b-449d-a945-401fff4a86a2
+
+	measure 'MDP TL Rev Since' = VAR r = MIN ( fact_major_project[application_received_date] ) RETURN IF ( ISBLANK ( r ), "", "Received " & FORMAT ( r, "d mmm yyyy" ) )
+		displayFolder: MDP v2
+		lineageTag: b710bb58-b9ed-4bf4-b88f-e8261a7adf6c
+
+	measure 'MDP TL Pre Dur' = VAR s = MIN ( fact_major_project[submission_date] ) VAR r = MIN ( fact_major_project[application_received_date] ) RETURN IF ( COUNTROWS ( fact_major_project ) <> 1 || ISBLANK ( s ), BLANK (), MAX ( 0, DATEDIFF ( s, IF ( ISBLANK ( r ), TODAY (), r ), DAY ) ) )
+		displayFolder: MDP v2
+		lineageTag: 33a101c6-6d97-44aa-a2fa-74f857863bd3
+
+	measure 'MDP TL Rev Off' = VAR s = MIN ( fact_major_project[submission_date] ) VAR r = MIN ( fact_major_project[application_received_date] ) RETURN IF ( COUNTROWS ( fact_major_project ) <> 1 || ISBLANK ( s ) || ISBLANK ( r ), BLANK (), MAX ( 0, DATEDIFF ( s, r, DAY ) ) )
+		displayFolder: MDP v2
+		lineageTag: afb2f74a-ad06-4576-8e2b-884fdde737c5
+
+	measure 'MDP TL Rev Dur' = VAR r = MIN ( fact_major_project[application_received_date] ) VAR c = MIN ( fact_major_project[application_complete_date] ) RETURN IF ( COUNTROWS ( fact_major_project ) <> 1 || ISBLANK ( r ), BLANK (), MAX ( 0, DATEDIFF ( r, IF ( ISBLANK ( c ), TODAY (), c ), DAY ) ) )
+		displayFolder: MDP v2
+		lineageTag: f3b04bff-558a-45ea-ba66-fa0e1702c4c0
+
+	measure 'MDP TL Axis End' = VAR s = MIN ( fact_major_project[submission_date] ) VAR r = MIN ( fact_major_project[application_received_date] ) RETURN IF ( ISBLANK ( s ), 1, MAX ( DATEDIFF ( s, TODAY (), DAY ), DATEDIFF ( s, IF ( ISBLANK ( r ), s, r ), DAY ) ) )
+		displayFolder: MDP v2
+		lineageTag: 9716df2f-ca29-4322-ad5d-8d7f34a0dc35
+
+	measure 'MDP TL Pre Text' = VAR s = MIN ( fact_major_project[submission_date] ) VAR r = MIN ( fact_major_project[application_received_date] ) RETURN IF ( ISBLANK ( s ), "No submission date", IF ( ISBLANK ( r ), FORMAT ( DATEDIFF ( s, TODAY (), DAY ), "#,0" ) & " days and counting", IF ( r < s, "Dates out of order in Core", FORMAT ( DATEDIFF ( s, r, DAY ), "#,0" ) & " days" ) ) )
+		displayFolder: MDP v2
+		lineageTag: cda2a13b-4039-43af-b078-cfb00876dba8
+
+	measure 'MDP TL Rev Text' = VAR r = MIN ( fact_major_project[application_received_date] ) VAR c = MIN ( fact_major_project[application_complete_date] ) VAR o = MAX ( fact_major_project[is_open] ) VAR st = SELECTEDVALUE ( fact_major_project[proxy_stage] ) RETURN IF ( ISBLANK ( r ), IF ( st IN { "Information requirements", "Application review" }, "In " & LOWER ( st ) & ", no received date in Core", "Not started" ), IF ( NOT ISBLANK ( c ), FORMAT ( DATEDIFF ( r, c, DAY ), "#,0" ) & " days", IF ( o = 1, FORMAT ( DATEDIFF ( r, TODAY (), DAY ), "#,0" ) & " days and counting", "Closed, no end date" ) ) )
+		displayFolder: MDP v2
+		lineageTag: 40e0d252-f292-4178-891d-4e4c2b91a518
+
+	measure 'MDP TL Start Label' = VAR s = MIN ( fact_major_project[submission_date] ) RETURN IF ( ISBLANK ( s ), "", "Submitted " & FORMAT ( s, "d mmm yyyy" ) )
+		displayFolder: MDP v2
+		lineageTag: 7f599852-1aec-4232-a30d-30d519dd1dc4
+
+	measure 'MDP PF Chip' = VAR n = COUNTROWS ( fact_major_project ) RETURN IF ( n = 1, "Project:   " & SELECTEDVALUE ( dim_mine[mine_name] ) & "   ·   " & SELECTEDVALUE ( fact_major_project[project_summary_title] ), n & " projects match. Open one from the table on Open projects." )
+		displayFolder: MDP v2
+		lineageTag: d1df5bcc-232a-4714-b2f5-aa1d4c248274
+
+	measure 'MDP PF Mine' = COALESCE ( SELECTEDVALUE ( dim_mine[mine_name] ), "More than one" )
+		displayFolder: MDP v2
+		lineageTag: 277855c2-e9e1-40e6-b370-d72b1b224439
+
+	measure 'MDP PF Region' = IF ( HASONEVALUE ( dim_mine[mine_name] ), COALESCE ( SELECTEDVALUE ( dim_mine[mine_region_desc] ), "Not recorded" ), "More than one" )
+		displayFolder: MDP v2
+		lineageTag: 9647c767-7d61-40f5-899c-e230e3102012
+
+	measure 'MDP PF Lead' = IF ( COUNTROWS ( fact_major_project ) = 1, COALESCE ( SELECTEDVALUE ( fact_major_project[project_lead_name] ), "Not assigned in Core" ), "More than one" )
+		displayFolder: MDP v2
+		lineageTag: 38434023-0212-4a4a-8352-e0819d8cee37
+
+	measure 'MDP PF Act' = COALESCE ( SELECTEDVALUE ( fact_major_project[act_group] ), "More than one" )
+		displayFolder: MDP v2
+		lineageTag: 9efdf50e-8c4a-4095-b6d7-b05a80925a30
+
+	measure 'MDP PF Stage' = COALESCE ( SELECTEDVALUE ( fact_major_project[proxy_stage] ), "More than one" )
+		displayFolder: MDP v2
+		lineageTag: dc4ec6fc-37c5-45c5-8680-112f3aefeeb0
+
+	measure 'MDP PF Submitted' = VAR d = MIN ( fact_major_project[submission_date] ) RETURN IF ( ISBLANK ( d ), "Not recorded", FORMAT ( d, "d mmm yyyy" ) )
+		displayFolder: MDP v2
+		lineageTag: 67cdae92-bd43-4500-a88a-18d598408874
+
+	measure 'MDP PF Received' = VAR d = MIN ( fact_major_project[application_received_date] ) RETURN IF ( ISBLANK ( d ), "Not yet", FORMAT ( d, "d mmm yyyy" ) )
+		displayFolder: MDP v2
+		lineageTag: 5a8e8793-6b0e-43db-81bf-3ff70688d67e
+
+	measure 'MDP PF Complete' = VAR d = MIN ( fact_major_project[application_complete_date] ) RETURN IF ( ISBLANK ( d ), "Not yet", FORMAT ( d, "d mmm yyyy" ) )
+		displayFolder: MDP v2
+		lineageTag: 355b8c50-7d82-4284-804a-dc914fded183
+
+	measure 'MDP PF Days' = VAR d = MAX ( fact_major_project[days_since_submission] ) RETURN IF ( ISBLANK ( d ), "Not recorded", FORMAT ( d, "#,0" ) & " days" )
+		displayFolder: MDP v2
+		lineageTag: 00641418-59ff-4c8b-a15a-f0795b64b026
+
 	column project_summary_id
 		dataType: int64
 		formatString: 0
