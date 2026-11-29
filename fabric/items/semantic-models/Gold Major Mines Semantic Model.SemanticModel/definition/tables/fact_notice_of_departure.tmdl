@@ -109,7 +109,7 @@ table fact_notice_of_departure
 		lineageTag: 7150974a-f51d-43f6-8bde-20e72e9df72e
 
 	/// Subtitle for the tracked card.
-	measure 'Enh Notices Since Note' = VAR y = YEAR ( CALCULATE ( MIN ( fact_notice_of_departure[submission_date] ), fact_notice_of_departure[deleted_ind] = FALSE ) ) RETURN IF ( ISBLANK ( y ), "", "Since " & y )
+	measure 'Enh Notices Since Note' = VAR y = YEAR ( CALCULATE ( MIN ( fact_notice_of_departure[submission_date] ), fact_notice_of_departure[deleted_ind] = FALSE ) ) VAR n = COALESCE ( [Enh Notices], 0 ) VAR dcd = COALESCE ( CALCULATE ( COUNTROWS ( fact_notice_of_departure ), fact_notice_of_departure[deleted_ind] = FALSE, fact_notice_of_departure[is_decided] = 1 ), 0 ) VAR o = COALESCE ( [Enh Notices Open], 0 ) VAR w = n - dcd - o RETURN IF ( ISBLANK ( y ), "", "Since " & y ) & IF ( w > 0, " · " & FORMAT ( w, "#,##0" ) & " withdrawn", "" )
 		displayFolder: Enhanced
 		lineageTag: 0797e779-445c-4b2f-9eea-277a84d2f12a
 
@@ -123,6 +123,66 @@ table fact_notice_of_departure
 		formatString: 0
 		displayFolder: Enhanced
 		lineageTag: eadabde9-371e-43d6-9311-76aa363326f5
+
+	measure 'MDP Active Filters NoD' = VAR _Noticetype = IF ( ISFILTERED ( fact_notice_of_departure[nod_type_label] ), "Notice type: " & IF ( COUNTROWS ( VALUES ( fact_notice_of_departure[nod_type_label] ) ) > 2, COUNTROWS ( VALUES ( fact_notice_of_departure[nod_type_label] ) ) & " selected", CONCATENATEX ( VALUES ( fact_notice_of_departure[nod_type_label] ), IF ( ISBLANK ( fact_notice_of_departure[nod_type_label] ), "(none)", fact_notice_of_departure[nod_type_label] & "" ), ", " ) ) ) VAR _Status = IF ( ISFILTERED ( fact_notice_of_departure[nod_status_label] ), "Status: " & IF ( COUNTROWS ( VALUES ( fact_notice_of_departure[nod_status_label] ) ) > 2, COUNTROWS ( VALUES ( fact_notice_of_departure[nod_status_label] ) ) & " selected", CONCATENATEX ( VALUES ( fact_notice_of_departure[nod_status_label] ), IF ( ISBLANK ( fact_notice_of_departure[nod_status_label] ), "(none)", fact_notice_of_departure[nod_status_label] & "" ), ", " ) ) ) VAR _Region = IF ( ISFILTERED ( dim_mine[mine_region_desc] ), "Region: " & IF ( COUNTROWS ( VALUES ( dim_mine[mine_region_desc] ) ) > 2, COUNTROWS ( VALUES ( dim_mine[mine_region_desc] ) ) & " selected", CONCATENATEX ( VALUES ( dim_mine[mine_region_desc] ), IF ( ISBLANK ( dim_mine[mine_region_desc] ), "(none)", dim_mine[mine_region_desc] & "" ), ", " ) ) ) VAR _Mine = IF ( ISFILTERED ( dim_mine[mine_name] ), "Mine: " & IF ( COUNTROWS ( VALUES ( dim_mine[mine_name] ) ) > 2, COUNTROWS ( VALUES ( dim_mine[mine_name] ) ) & " selected", CONCATENATEX ( VALUES ( dim_mine[mine_name] ), IF ( ISBLANK ( dim_mine[mine_name] ), "(none)", dim_mine[mine_name] & "" ), ", " ) ) ) VAR _Notice = IF ( ISFILTERED ( fact_notice_of_departure[nod_title] ) && COUNTROWS ( VALUES ( fact_notice_of_departure[nod_title] ) ) < CALCULATE ( COUNTROWS ( VALUES ( fact_notice_of_departure[nod_title] ) ), FILTER ( ALL ( fact_notice_of_departure[nod_title] ), NOT fact_notice_of_departure[nod_title] IN {"Test","test1","Mat Test","Mat Test 2","Title 2","Another Project Title","Test Notice of departure"} ) ), "Notice: " & IF ( COUNTROWS ( VALUES ( fact_notice_of_departure[nod_title] ) ) > 2, COUNTROWS ( VALUES ( fact_notice_of_departure[nod_title] ) ) & " selected", CONCATENATEX ( VALUES ( fact_notice_of_departure[nod_title] ), IF ( ISBLANK ( fact_notice_of_departure[nod_title] ), "(none)", fact_notice_of_departure[nod_title] & "" ), ", " ) ) ) VAR _Year = IF ( ISFILTERED ( dim_date[year] ), "Year: " & IF ( COUNTROWS ( VALUES ( dim_date[year] ) ) > 2, COUNTROWS ( VALUES ( dim_date[year] ) ) & " selected", CONCATENATEX ( VALUES ( dim_date[year] ), IF ( ISBLANK ( dim_date[year] ), "(none)", dim_date[year] & "" ), ", " ) ) ) VAR _dt = IF ( ISFILTERED ( dim_date[full_date] ), "Received: " & FORMAT ( MIN ( dim_date[full_date] ), "d mmm yyyy" ) & " to " & FORMAT ( MAX ( dim_date[full_date] ), "d mmm yyyy" ) ) VAR _t = FILTER ( { _Noticetype, _Status, _Region, _Mine, _Notice, _Year, _dt }, [Value] <> "" ) RETURN IF ( COUNTROWS ( _t ) = 0, "No filters applied. Showing all notices.", "Filtered to:   " & CONCATENATEX ( _t, [Value], "     |     " ) )
+		displayFolder: MDP v2
+		lineageTag: a436dfee-b614-4178-935f-67152a378f7d
+
+	measure 'MDP NF Chip' = VAR n = COUNTROWS ( fact_notice_of_departure ) RETURN IF ( n = 1, "Notice:   " & SELECTEDVALUE ( fact_notice_of_departure[nod_no] ) & "   ·   " & SELECTEDVALUE ( dim_mine[mine_name] ) & "   ·   " & SELECTEDVALUE ( fact_notice_of_departure[nod_title] ), n & " notices match. Open one from the Still open table." )
+		displayFolder: MDP v2
+		lineageTag: 20cd313d-4b5e-42af-b18c-e096568b8d4d
+
+	measure 'MDP NF No' = COALESCE ( SELECTEDVALUE ( fact_notice_of_departure[nod_no] ), "More than one" )
+		displayFolder: MDP v2
+		lineageTag: 99f421dd-ea98-4e95-932a-6cbcddb5d823
+
+	measure 'MDP NF Mine' = COALESCE ( SELECTEDVALUE ( dim_mine[mine_name] ), "More than one" )
+		displayFolder: MDP v2
+		lineageTag: 54f6c4ce-b1fa-4a2b-aeac-cf37d1072ea9
+
+	measure 'MDP NF Region' = IF ( HASONEVALUE ( dim_mine[mine_name] ), COALESCE ( SELECTEDVALUE ( dim_mine[mine_region_desc] ), "Not recorded" ), "More than one" )
+		displayFolder: MDP v2
+		lineageTag: e6fa4df9-a646-4b62-aaeb-4e61ce2a0f31
+
+	measure 'MDP NF Type' = COALESCE ( SELECTEDVALUE ( fact_notice_of_departure[nod_type_label] ), "More than one" )
+		displayFolder: MDP v2
+		lineageTag: 2922a127-e70a-4637-9bb4-b87e43fa5420
+
+	measure 'MDP NF Status' = COALESCE ( SELECTEDVALUE ( fact_notice_of_departure[nod_status_label] ), "More than one" )
+		displayFolder: MDP v2
+		lineageTag: c1b81ce9-a942-40f6-80ab-ee54302567a6
+
+	measure 'MDP NF Received' = VAR d = MIN ( fact_notice_of_departure[submission_date] ) RETURN IF ( ISBLANK ( d ), "Not recorded", FORMAT ( d, "d mmm yyyy" ) )
+		displayFolder: MDP v2
+		lineageTag: 8e1ee0a7-af72-4acb-8573-16dd240efbc7
+
+	measure 'MDP NF Decided' = VAR d = MIN ( fact_notice_of_departure[decision_date] ) RETURN IF ( ISBLANK ( d ), "Not yet", FORMAT ( d, "d mmm yyyy" ) )
+		displayFolder: MDP v2
+		lineageTag: 3bddf690-e04f-4e26-977b-ae42681732e8
+
+	measure 'MDP NF Days' = VAR d = [Enh NF This Notice Days] VAR dec = MAX ( fact_notice_of_departure[is_decided] ) RETURN IF ( ISBLANK ( d ), "Not recorded", FORMAT ( d, "#,0" ) & IF ( dec = 1, " days to decide", " days open" ) )
+		displayFolder: MDP v2
+		lineageTag: 7f4dc1b3-40e5-4e18-bc57-6db1bfc9b2f3
+
+	measure 'MDP NF This Text' = VAR d = [Enh NF This Notice Days] VAR o = MAX ( fact_notice_of_departure[is_open] ) RETURN IF ( ISBLANK ( d ), "No dates in Core", FORMAT ( d, "#,0" ) & IF ( o = 1, " days and counting", " days" ) )
+		displayFolder: MDP v2
+		lineageTag: e4340aab-fc29-45bc-ac90-c21db2ed10e8
+
+	measure 'MDP NF Received Label' = VAR d = MIN ( fact_notice_of_departure[submission_date] ) RETURN IF ( ISBLANK ( d ), "", "Received " & FORMAT ( d, "d mmm yyyy" ) )
+		displayFolder: MDP v2
+		lineageTag: f5b5ead2-61fe-4f78-b933-97770106d9c8
+
+	measure 'MDP NF Median Text' = FORMAT ( [Enh NF Median Days], "#,0" ) & " days"
+		displayFolder: MDP v2
+		lineageTag: e79c1115-cc08-4e3c-82b2-9cc5b2927f8a
+
+	measure 'MDP NF Axis End' = MAX ( MAX ( [Enh NF This Notice Days], [Enh NF Median Days] ), 1 )
+		displayFolder: MDP v2
+		lineageTag: d9aadad7-aec2-4877-9837-93b553095967
+
+	measure 'MDP NOD Table Title' = "Still open (" & FORMAT ( COALESCE ( [Enh Notices Open], 0 ), "#,0" ) & "), longest first"
+		displayFolder: MDP v2
+		lineageTag: 493e6f4a-6ca4-40da-969d-066ecd203cc0
 
 	column nod_guid
 		dataType: string
