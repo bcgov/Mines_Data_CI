@@ -2,9 +2,9 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "mm_year_leg_0",
   "position": {
-    "x": 658,
+    "x": 644,
     "y": 359,
-    "width": 150,
+    "width": 310,
     "height": 24,
     "z": 63000,
     "tabOrder": 63000
@@ -19,7 +19,39 @@
               {
                 "textRuns": [
                   {
+                    "value": "■  ",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#38598A",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
                     "value": "Applications complete",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#55595F",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
+                    "value": "          ",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#55595F",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
+                    "value": "■  ",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#D98A00",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
+                    "value": "Median days to complete",
                     "textStyle": {
                       "fontSize": "10px",
                       "color": "#55595F",
