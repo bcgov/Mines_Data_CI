@@ -2,9 +2,9 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "mm_nleg_0",
   "position": {
-    "x": 782,
+    "x": 768,
     "y": 634,
-    "width": 72,
+    "width": 324,
     "height": 24,
     "z": 66000,
     "tabOrder": 66000
@@ -19,7 +19,63 @@
               {
                 "textRuns": [
                   {
+                    "value": "■  ",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#B3261E",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
                     "value": "Over a year",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#55595F",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
+                    "value": "      ",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#55595F",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
+                    "value": "■  ",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#D98A00",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
+                    "value": "6 months to a year",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#55595F",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
+                    "value": "       ",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#55595F",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
+                    "value": "■  ",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#38598A",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
+                    "value": "Under 6 months",
                     "textStyle": {
                       "fontSize": "10px",
                       "color": "#55595F",

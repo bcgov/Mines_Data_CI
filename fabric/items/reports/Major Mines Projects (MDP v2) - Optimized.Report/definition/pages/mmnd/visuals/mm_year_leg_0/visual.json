@@ -2,9 +2,9 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "mm_year_leg_0",
   "position": {
-    "x": 254,
+    "x": 240,
     "y": 359,
-    "width": 110,
+    "width": 202,
     "height": 24,
     "z": 54000,
     "tabOrder": 54000
@@ -19,7 +19,39 @@
               {
                 "textRuns": [
                   {
+                    "value": "■  ",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#9DB4CF",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
                     "value": "Received",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#55595F",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
+                    "value": "         ",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#55595F",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
+                    "value": "■  ",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#003366",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
+                    "value": "Decided so far",
                     "textStyle": {
                       "fontSize": "10px",
                       "color": "#55595F",

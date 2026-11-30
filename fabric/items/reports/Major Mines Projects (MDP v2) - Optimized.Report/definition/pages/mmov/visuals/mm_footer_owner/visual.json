@@ -7,7 +7,7 @@
     "width": 1280,
     "height": 30,
     "z": 9000,
-    "tabOrder": 9000
+    "tabOrder": 10000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,21 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "This report is owned by the Major Mines Office.      Something look off?  ",
+                    "value": "This report is owned by the Major Mines Office.",
                     "textStyle": {
                       "fontSize": "10.5px",
-                      "fontFamily": "Arial",
-                      "color": "#FFFFFF"
-                    }
-                  },
-                  {
-                    "value": "Send feedback",
-                    "url": "https://app.powerbi.com/groups/8f380f88-5ce5-48d1-9fa5-fbbfbe2685a0/reports/6bc583cd-0c0f-4f00-a807-d3f4cb8e598e/b0000000000000000006",
-                    "textStyle": {
-                      "fontSize": "10.5px",
-                      "fontFamily": "Arial",
-                      "color": "#FCBA19",
-                      "fontWeight": "bold"
+                      "color": "#FFFFFF",
+                      "fontFamily": "Arial"
                     }
                   }
                 ],
@@ -90,14 +80,7 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "6D"
-                }
-              }
-            },
-            "bottom": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
+                  "Value": "5D"
                 }
               }
             },
@@ -108,10 +91,17 @@
                 }
               }
             },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "16D"
+                  "Value": "764D"
                 }
               }
             }
@@ -156,6 +146,31 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#003366'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "width": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
                 }
               }
             }
