@@ -108,7 +108,7 @@
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "160D"
+                  "Value": "142D"
                 }
               }
             },
