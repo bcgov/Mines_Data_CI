@@ -5,7 +5,7 @@
     "x": 32,
     "y": 76,
     "width": 164,
-    "height": 68,
+    "height": 28,
     "z": 13000,
     "tabOrder": 13000
   },
@@ -25,19 +25,6 @@
                       "color": "#003366",
                       "fontFamily": "Arial",
                       "fontWeight": "bold"
-                    }
-                  }
-                ],
-                "horizontalTextAlignment": "left"
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "Every visual on the page follows these. Click any bar to filter further.",
-                    "textStyle": {
-                      "fontSize": "9.5px",
-                      "color": "#55595F",
-                      "fontFamily": "Arial"
                     }
                   }
                 ],
