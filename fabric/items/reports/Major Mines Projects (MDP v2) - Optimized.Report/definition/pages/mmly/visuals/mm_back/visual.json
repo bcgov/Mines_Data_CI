@@ -4,7 +4,7 @@
   "position": {
     "x": 236,
     "y": 204,
-    "width": 200,
+    "width": 120,
     "height": 24,
     "z": 1100,
     "tabOrder": 1100
@@ -78,7 +78,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'← Back to the report'"
+                  "Value": "'← Back'"
                 }
               }
             },
@@ -138,7 +138,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'← Back to the report'"
+                  "Value": "'← Back'"
                 }
               }
             },
@@ -264,21 +264,14 @@
             "type": {
               "expr": {
                 "Literal": {
-                  "Value": "'PageNavigation'"
-                }
-              }
-            },
-            "navigationSection": {
-              "expr": {
-                "Literal": {
-                  "Value": "'mmov'"
+                  "Value": "'Back'"
                 }
               }
             },
             "tooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Back'"
+                  "Value": "'Back to the previous page'"
                 }
               }
             }
