@@ -2,9 +2,9 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "mm_lead_leg_2",
   "position": {
-    "x": 966,
+    "x": 952,
     "y": 275,
-    "width": 150,
+    "width": 302,
     "height": 24,
     "z": 51000,
     "tabOrder": 51000
@@ -19,7 +19,39 @@
               {
                 "textRuns": [
                   {
+                    "value": "■  ",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#38598A",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
                     "value": "Information requirements",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#55595F",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
+                    "value": "  ",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#55595F",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
+                    "value": "■  ",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#003366",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
+                    "value": "Application review",
                     "textStyle": {
                       "fontSize": "10px",
                       "color": "#55595F",

@@ -2,9 +2,9 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "mm_proj_leg_0",
   "position": {
-    "x": 254,
+    "x": 240,
     "y": 359,
-    "width": 280,
+    "width": 574,
     "height": 24,
     "z": 52000,
     "tabOrder": 52000
@@ -19,7 +19,39 @@
               {
                 "textRuns": [
                   {
+                    "value": "■  ",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#9DB4CF",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
                     "value": "Before the application (submitted to received)",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#55595F",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
+                    "value": "                    ",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#55595F",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
+                    "value": "■  ",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#003366",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
+                    "value": "Application review (received to complete)",
                     "textStyle": {
                       "fontSize": "10px",
                       "color": "#55595F",
