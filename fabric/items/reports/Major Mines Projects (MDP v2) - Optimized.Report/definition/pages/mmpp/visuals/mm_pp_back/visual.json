@@ -82,7 +82,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'\u2190  Back to Open projects'"
+                  "Value": "'←  Back'"
                 }
               }
             },
@@ -302,7 +302,7 @@
             "tooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Back to Open projects'"
+                  "Value": "'Back to the previous page'"
                 }
               }
             }
