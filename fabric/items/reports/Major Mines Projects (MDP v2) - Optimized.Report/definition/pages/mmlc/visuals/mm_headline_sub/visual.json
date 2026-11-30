@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Applications marked complete in Core. Right-click a row, then Drill through → Project profile.",
+                    "value": "Same applications as the \"complete this year\" and \"median days this year\" cards. Right-click a row, then Drill through → Project profile.",
                     "textStyle": {
                       "fontSize": "12px",
                       "color": "#55595F",

@@ -643,7 +643,7 @@
                 "Entity": "fact_major_project"
               }
             },
-            "Property": "Enh Completed"
+            "Property": "Enh Completed This Year"
           }
         },
         "type": "Advanced",
@@ -668,7 +668,7 @@
                           "Source": "f"
                         }
                       },
-                      "Property": "Enh Completed"
+                      "Property": "Enh Completed This Year"
                     }
                   },
                   "Right": {
