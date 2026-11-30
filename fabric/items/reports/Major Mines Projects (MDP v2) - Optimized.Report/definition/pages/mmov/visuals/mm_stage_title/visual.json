@@ -29,6 +29,19 @@
                   }
                 ],
                 "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Click a stage to filter the whole page.",
+                    "textStyle": {
+                      "fontSize": "11px",
+                      "color": "#55595F",
+                      "fontFamily": "Arial"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
               }
             ]
           }

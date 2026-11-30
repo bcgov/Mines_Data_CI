@@ -2,9 +2,9 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "mm_lead_leg_0",
   "position": {
-    "x": 966,
+    "x": 952,
     "y": 257,
-    "width": 120,
+    "width": 272,
     "height": 24,
     "z": 47000,
     "tabOrder": 47000
@@ -19,7 +19,39 @@
               {
                 "textRuns": [
                   {
+                    "value": "■  ",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#C9D6E3",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
                     "value": "Emerging (draft)",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#55595F",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
+                    "value": "                ",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#55595F",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
+                    "value": "■  ",
+                    "textStyle": {
+                      "fontSize": "10px",
+                      "color": "#9DB4CF",
+                      "fontFamily": "Arial"
+                    }
+                  },
+                  {
+                    "value": "Pre-application",
                     "textStyle": {
                       "fontSize": "10px",
                       "color": "#55595F",

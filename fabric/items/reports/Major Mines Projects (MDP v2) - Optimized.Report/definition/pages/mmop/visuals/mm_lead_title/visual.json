@@ -29,6 +29,19 @@
                   }
                 ],
                 "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Pick a name to filter every page. Ctrl-click for more than one.",
+                    "textStyle": {
+                      "fontSize": "11px",
+                      "color": "#55595F",
+                      "fontFamily": "Arial"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
               }
             ]
           }
