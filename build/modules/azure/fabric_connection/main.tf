@@ -37,13 +37,9 @@ locals {
     Oracle = {
       type            = "Oracle"
       creation_method = "Oracle"
-      parameters = concat(
-        [
-          { dataType = "Text", name = "server",   value = var.server != null ? var.server : "" },
-          { dataType = "Text", name = "database", value = var.database != null ? var.database : "" }
-        ],
-        var.port != null ? [{ dataType = "Text", name = "port", value = tostring(var.port) }] : []
-      )
+      parameters = [
+        { dataType = "Text", name = "server", value = var.server != null ? var.server : "" }
+      ]
     }
     Warehouse = {
       type            = "SQL"
