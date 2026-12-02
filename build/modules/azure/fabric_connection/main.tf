@@ -36,7 +36,7 @@ locals {
     }
     Oracle = {
       type            = "Oracle"
-      creation_method = "Oracle.Database"
+      creation_method = "Oracle"
       parameters = concat(
         [
           { dataType = "Text", name = "server",   value = var.server != null ? var.server : "" },
