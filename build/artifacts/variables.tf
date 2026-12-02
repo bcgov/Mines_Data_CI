@@ -187,3 +187,13 @@ variable "mds_test_password" {
   type      = string
   sensitive = true
 }
+
+variable "mto_test_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "mto_test_user" {
+  type      = string
+  sensitive = true
+}

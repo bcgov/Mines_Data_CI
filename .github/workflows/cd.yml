@@ -123,6 +123,8 @@ jobs:
           TF_VAR_ENVIRONMENT:         ${{ env.TF_ENV }}
           TF_VAR_GITHUB_PAT:          ${{ secrets.GITHUB_PAT }}
           TF_VAR_mds_test_password:   ${{ secrets.MDS_PASSWORD }}
+          TF_VAR_mto_test_user:       ${{ secrets.MTO_USER }}
+          TF_VAR_mto_test_password:   ${{ secrets.MTO_PWD }}
           # Optional: resolve Fabric capacity by display name (set per GitHub Environment)
           TF_VAR_FABRIC_CAPACITY_NAME: ${{ vars.FABRIC_CAPACITY_NAME }}
         run: |
