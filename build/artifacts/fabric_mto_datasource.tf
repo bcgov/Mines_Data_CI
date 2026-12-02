@@ -13,5 +13,5 @@
 
  output "postgres_mto_test_connection_id" {
    description = "Pass this into pipeline modules as source_connection_id for MDS Core Test."
-   value       = module.postgres_mds_test_connection.connection_id
+   value       = module.postgres_mto_test_connection.connection_id
  }
