@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_gold_tf_fact_now_delay",
+    "description": "Gold transform: one row per NoW application delay with type, dates and days"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5c358228-c2b5-478f-a96e-8b7517a6b56e"
+  }
+}

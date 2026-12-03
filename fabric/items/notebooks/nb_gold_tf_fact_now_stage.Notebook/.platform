@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_gold_tf_fact_now_stage",
+    "description": "Gold transform: one row per NoW application stage (review, referral, consultation, public comment, draft permit) with dates, status and days"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "c03b84f3-b9b9-43c8-a8e8-e9bd4a88ef2d"
+  }
+}
