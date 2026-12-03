@@ -78,6 +78,10 @@ GOLD_BUILD = [
     # Inspections (Enhanced) report - orders + accompanied inspections from NRIS, added 2026-10-26
     _node("fact_inspection_order", "reload_fact", "full", business_keys="order_key"),
     _node("fact_inspection_accompanied", "reload_fact", "full", business_keys="inspection_id"),
+    # NoW tracking (Metabase 2391) for NoW Received report tabs 3-6 - added 2026-12-03
+    _node("fact_now_tracking", "reload_fact", "full", business_keys="now_application_id"),
+    _node("fact_now_stage", "reload_fact", "full", business_keys="application_progress_id"),
+    _node("fact_now_delay", "reload_fact", "full", business_keys="now_application_delay_id"),
 ]
 
 # DAG edges: node -> parent nodes (must finish first). Roots are omitted.
@@ -91,6 +95,7 @@ GOLD_DEPENDENCY = {
     "fact_notice_of_departure": "dim_mine",          # also reads gold.dim_date (standalone)
     "fact_inspection_order": "fact_inspection",      # reads gold.fact_inspection for date / mine / type
     "fact_inspection_accompanied": "fact_inspection",
+    "fact_now_tracking": "dim_mine",                 # Mine_SK; fact_now_stage / fact_now_delay are roots (silver only)
 }
 print(f"nb_gold_config | standalone={len(STANDALONE_NOTEBOOKS)} dag_nodes={len(GOLD_BUILD)}")
 
