@@ -98,7 +98,8 @@ variable "WORKSPACE_OWNERS" {
     "e5922863-7748-46c8-9f50-bbc24834c2dd",
     "71a5bb67-14d7-40fe-8f3e-47120f2e32d3",
     "19cb2a65-1dd6-482f-b488-77df57de4902",
-    "d7a27896-3a20-4678-b8c6-3c7cebdbc4ec"
+    "d7a27896-3a20-4678-b8c6-3c7cebdbc4ec",
+    "71a5bb67-14d7-40fe-8f3e-47120f2e32d3"
   ]
 }
 
