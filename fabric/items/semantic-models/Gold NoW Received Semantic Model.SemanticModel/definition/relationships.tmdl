@@ -2,3 +2,26 @@ relationship fact_now_application_submitted_date_key_dim_date_full_date
 	fromColumn: fact_now_application.submitted_date_key
 	toColumn: dim_date.full_date
 
+relationship fact_now_application_now_application_id_fact_now_tracking
+	fromCardinality: one
+	crossFilteringBehavior: bothDirections
+	fromColumn: fact_now_application.now_application_id
+	toColumn: fact_now_tracking.now_application_id
+
+relationship fact_now_stage_now_application_id_fact_now_tracking
+	fromColumn: fact_now_stage.now_application_id
+	toColumn: fact_now_tracking.now_application_id
+
+relationship fact_now_delay_now_application_id_fact_now_tracking
+	fromColumn: fact_now_delay.now_application_id
+	toColumn: fact_now_tracking.now_application_id
+
+relationship fact_now_stage_start_date_key_dim_date
+	isActive: false
+	fromColumn: fact_now_stage.start_date_key
+	toColumn: dim_date.full_date
+
+relationship fact_now_delay_start_date_key_dim_date
+	isActive: false
+	fromColumn: fact_now_delay.start_date_key
+	toColumn: dim_date.full_date
