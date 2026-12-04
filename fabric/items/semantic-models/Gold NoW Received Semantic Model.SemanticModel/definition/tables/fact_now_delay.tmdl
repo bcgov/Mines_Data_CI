@@ -14,7 +14,7 @@ table fact_now_delay
 		displayFolder: NoW Delays
 		lineageTag: 6b384563-7925-4b9b-b4fd-4f0fb4c29662
 
-	/// Average delay length in days (open delays count to today).
+	/// Average length in days of finished delays (open delays are not counted).
 	measure 'Avg Delay Days' = AVERAGE(fact_now_delay[delay_days])
 		formatString: #,##0.0
 		displayFolder: NoW Delays
