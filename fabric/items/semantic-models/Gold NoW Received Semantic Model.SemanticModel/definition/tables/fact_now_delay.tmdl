@@ -1,0 +1,166 @@
+table fact_now_delay
+	lineageTag: 961ede1a-e656-435b-acd3-f9438bc081b6
+	sourceLineageTag: [gold].[fact_now_delay]
+
+	/// Delay rows.
+	measure 'Delays' = COUNTROWS(fact_now_delay)
+		formatString: #,##0
+		displayFolder: NoW Delays
+		lineageTag: 95885635-2864-4897-b630-9b45798eb954
+
+	/// Delays with no end date.
+	measure 'Open Delays' = CALCULATE(COUNTROWS(fact_now_delay), fact_now_delay[is_open] = 1)
+		formatString: #,##0
+		displayFolder: NoW Delays
+		lineageTag: 6b384563-7925-4b9b-b4fd-4f0fb4c29662
+
+	/// Average delay length in days (open delays count to today).
+	measure 'Avg Delay Days' = AVERAGE(fact_now_delay[delay_days])
+		formatString: #,##0.0
+		displayFolder: NoW Delays
+		lineageTag: 6cd8f4a8-f008-465d-afa2-2a968791635d
+
+	/// Delays counted by their start date (use with dim_date).
+	measure 'Delays Started' = CALCULATE(COUNTROWS(fact_now_delay), USERELATIONSHIP(fact_now_delay[start_date_key], dim_date[full_date]))
+		formatString: #,##0
+		displayFolder: NoW Delays
+		lineageTag: 06aa287e-21e0-4252-9589-d2b4ed294d37
+
+	column now_application_delay_id
+		dataType: int64
+		formatString: 0
+		lineageTag: d539c89f-12df-4267-8aba-e76c67c9303b
+		sourceLineageTag: now_application_delay_id
+		summarizeBy: none
+		sourceColumn: now_application_delay_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column now_application_delay_guid
+		dataType: string
+		isHidden
+		lineageTag: 28057750-e90c-4196-8c43-abafe3f36af2
+		sourceLineageTag: now_application_delay_guid
+		summarizeBy: none
+		sourceColumn: now_application_delay_guid
+
+		annotation SummarizationSetBy = Automatic
+
+	column now_application_guid
+		dataType: string
+		isHidden
+		lineageTag: d8b4ef40-6158-495a-9a99-5f5e9ad3cb54
+		sourceLineageTag: now_application_guid
+		summarizeBy: none
+		sourceColumn: now_application_guid
+
+		annotation SummarizationSetBy = Automatic
+
+	column now_application_id
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 8fcc7fd5-3158-4654-80b7-923d5bff7a82
+		sourceLineageTag: now_application_id
+		summarizeBy: none
+		sourceColumn: now_application_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column delay_type_code
+		dataType: string
+		lineageTag: fa5266b8-3323-448f-8a42-5e204c75f3c6
+		sourceLineageTag: delay_type_code
+		summarizeBy: none
+		sourceColumn: delay_type_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column delay_type
+		dataType: string
+		lineageTag: ce811bbb-1d92-4a30-8f28-b45df5328047
+		sourceLineageTag: delay_type
+		summarizeBy: none
+		sourceColumn: delay_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 6bd49f8d-52c1-44c5-af79-b83713126db6
+		sourceLineageTag: start_date
+		summarizeBy: none
+		sourceColumn: start_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date_key
+		dataType: dateTime
+		formatString: Short Date
+		isHidden
+		lineageTag: 2ce14621-656e-47cd-ab2d-202a45366501
+		sourceLineageTag: start_date_key
+		summarizeBy: none
+		sourceColumn: start_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 802992d5-5248-4064-8f9a-adac3c745e3a
+		sourceLineageTag: end_date
+		summarizeBy: none
+		sourceColumn: end_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_date_key
+		dataType: dateTime
+		formatString: Short Date
+		isHidden
+		lineageTag: c2a186e4-261c-4f88-8b64-1c5abb1bec9f
+		sourceLineageTag: end_date_key
+		summarizeBy: none
+		sourceColumn: end_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_open
+		dataType: int64
+		formatString: 0
+		lineageTag: ed53cd77-7470-4f0a-89ed-0cc0c059e424
+		sourceLineageTag: is_open
+		summarizeBy: none
+		sourceColumn: is_open
+
+		annotation SummarizationSetBy = Automatic
+
+	column delay_days
+		dataType: decimal
+		formatString: #,##0.0
+		lineageTag: 63059c38-1ecd-410a-a10f-0556483491ab
+		sourceLineageTag: delay_days
+		summarizeBy: none
+		sourceColumn: delay_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column built_date
+		dataType: dateTime
+		formatString: Short Date
+		isHidden
+		lineageTag: c435566a-60e1-4aeb-be3e-a67ca4c84832
+		sourceLineageTag: built_date
+		summarizeBy: none
+		sourceColumn: built_date
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_now_delay = entity
+		mode: directLake
+		source
+			entityName: fact_now_delay
+			schemaName: gold
+			expressionSource: 'DirectLake - lh_gold'

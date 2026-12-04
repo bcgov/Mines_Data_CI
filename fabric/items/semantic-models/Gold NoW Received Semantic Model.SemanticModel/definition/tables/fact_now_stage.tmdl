@@ -1,0 +1,187 @@
+table fact_now_stage
+	lineageTag: 8b455664-399d-4c3d-8315-015acc5d1cad
+	sourceLineageTag: [gold].[fact_now_stage]
+
+	/// Progress stage rows.
+	measure 'Stages' = COUNTROWS(fact_now_stage)
+		formatString: #,##0
+		displayFolder: NoW Stages
+		lineageTag: c75f5301-3418-429c-986d-0055aacca694
+
+	/// Stages started and not yet ended.
+	measure 'Stages In Progress' = CALCULATE(COUNTROWS(fact_now_stage), fact_now_stage[stage_status] = "In progress")
+		formatString: #,##0
+		displayFolder: NoW Stages
+		lineageTag: 15bf1c03-dd91-4251-a0ff-a634e0bbb759
+
+	/// Stages with an end date.
+	measure 'Stages Complete' = CALCULATE(COUNTROWS(fact_now_stage), fact_now_stage[stage_status] = "Complete")
+		formatString: #,##0
+		displayFolder: NoW Stages
+		lineageTag: 1a3c973e-8e04-4bf1-ae71-26a69d8d7662
+
+	/// Average days per completed stage.
+	measure 'Avg Stage Days' = CALCULATE(AVERAGE(fact_now_stage[stage_days]), fact_now_stage[stage_status] = "Complete")
+		formatString: #,##0.0
+		displayFolder: NoW Stages
+		lineageTag: 6a0427ae-d715-4628-80fd-5738bbed0eb8
+
+	/// Average days the open stages have been running.
+	measure 'Avg Days In Stage So Far' = CALCULATE(AVERAGE(fact_now_stage[days_in_stage_so_far]), fact_now_stage[stage_status] = "In progress")
+		formatString: #,##0.0
+		displayFolder: NoW Stages
+		lineageTag: 87862f86-bf1b-4ad9-80f6-e8fcf70cb147
+
+	/// Stages counted by their start date (use with dim_date).
+	measure 'Stages Started' = CALCULATE(COUNTROWS(fact_now_stage), USERELATIONSHIP(fact_now_stage[start_date_key], dim_date[full_date]))
+		formatString: #,##0
+		displayFolder: NoW Stages
+		lineageTag: ea3a8e94-6867-454c-bff7-732387d51874
+
+	column application_progress_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 52a268a8-c145-441d-b50f-6edc59509011
+		sourceLineageTag: application_progress_id
+		summarizeBy: none
+		sourceColumn: application_progress_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column now_application_id
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 99c58c9c-25b2-4a36-9e6a-54dfbc4088ba
+		sourceLineageTag: now_application_id
+		summarizeBy: none
+		sourceColumn: now_application_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column stage_code
+		dataType: string
+		lineageTag: 5523cae0-92a9-462d-9767-883016b3de26
+		sourceLineageTag: stage_code
+		summarizeBy: none
+		sourceColumn: stage_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column stage_name
+		dataType: string
+		lineageTag: 1e650716-39b2-44ff-aacb-c7780aa6c1bc
+		sourceLineageTag: stage_name
+		summarizeBy: none
+		sourceColumn: stage_name
+		sortByColumn: stage_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column stage_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 2d3d8768-04b2-4500-88e4-eb4506e6e227
+		sourceLineageTag: stage_order
+		summarizeBy: none
+		sourceColumn: stage_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 01fd3180-859d-48a6-908b-393922fbb9bb
+		sourceLineageTag: start_date
+		summarizeBy: none
+		sourceColumn: start_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date_key
+		dataType: dateTime
+		formatString: Short Date
+		isHidden
+		lineageTag: 4ec531e9-66ec-46d9-8e92-5960bd71976b
+		sourceLineageTag: start_date_key
+		summarizeBy: none
+		sourceColumn: start_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0a99ffcc-cfce-4264-88ef-4cd970da670e
+		sourceLineageTag: end_date
+		summarizeBy: none
+		sourceColumn: end_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_date_key
+		dataType: dateTime
+		formatString: Short Date
+		isHidden
+		lineageTag: c4f834e4-9759-4b36-a19e-2b3c32d5303c
+		sourceLineageTag: end_date_key
+		summarizeBy: none
+		sourceColumn: end_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column stage_status
+		dataType: string
+		lineageTag: 22ec47da-2fd0-4f21-8a88-579d23d4fe92
+		sourceLineageTag: stage_status
+		summarizeBy: none
+		sourceColumn: stage_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column stage_days
+		dataType: decimal
+		formatString: #,##0.0
+		lineageTag: 5830785a-12bf-40f8-884a-e4f607f5e11e
+		sourceLineageTag: stage_days
+		summarizeBy: none
+		sourceColumn: stage_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_in_stage_so_far
+		dataType: decimal
+		formatString: #,##0.0
+		lineageTag: 45365d0d-18b5-4ecb-a06f-4a511d2e2b9e
+		sourceLineageTag: days_in_stage_so_far
+		summarizeBy: none
+		sourceColumn: days_in_stage_so_far
+
+		annotation SummarizationSetBy = Automatic
+
+	column active_ind
+		dataType: boolean
+		lineageTag: 582d9e4e-3e19-407a-8a21-b79cb714528a
+		sourceLineageTag: active_ind
+		summarizeBy: none
+		sourceColumn: active_ind
+
+		annotation SummarizationSetBy = Automatic
+
+	column built_date
+		dataType: dateTime
+		formatString: Short Date
+		isHidden
+		lineageTag: 90d748db-1b88-44d6-a0fd-7b166468c02a
+		sourceLineageTag: built_date
+		summarizeBy: none
+		sourceColumn: built_date
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_now_stage = entity
+		mode: directLake
+		source
+			entityName: fact_now_stage
+			schemaName: gold
+			expressionSource: 'DirectLake - lh_gold'
