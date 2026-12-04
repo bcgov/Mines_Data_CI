@@ -1,0 +1,328 @@
+table fact_now_tracking
+	lineageTag: 85bdf471-1cfd-48fc-9ecc-8b5c10e10b1e
+	sourceLineageTag: [gold].[fact_now_tracking]
+
+	/// NoWs with a CORE record (one row per NoW). Pre-CORE NoWs are not included.
+	measure 'NoWs Tracked' = COUNTROWS(fact_now_tracking)
+		formatString: #,##0
+		displayFolder: NoW Tracking
+		lineageTag: 69845d6d-9f45-4e39-b485-ea55e8223d52
+
+	/// NoWs that have at least one delay still open.
+	measure 'NoWs With Open Delay' = CALCULATE(COUNTROWS(fact_now_tracking), fact_now_tracking[open_delay_count] > 0)
+		formatString: #,##0
+		displayFolder: NoW Tracking
+		lineageTag: 10325ffd-1b99-4083-98b0-2b9c7ccf7d8b
+
+	/// NoWs with a permittee on file.
+	measure 'NoWs With Permittee' = CALCULATE(COUNTROWS(fact_now_tracking), fact_now_tracking[has_permittee] = 1)
+		formatString: #,##0
+		displayFolder: NoW Tracking
+		lineageTag: 24b6f957-a724-449c-acb7-b520be465558
+
+	/// NoWs where a bond was requested.
+	measure 'NoWs Bond Requested' = CALCULATE(COUNTROWS(fact_now_tracking), fact_now_tracking[bond_requested] = 1)
+		formatString: #,##0
+		displayFolder: NoW Tracking
+		lineageTag: adceb66f-5992-49f3-a707-de4d7a85da8f
+
+	/// Average days the NoW has been in progress.
+	measure 'Avg In Progress Days' = AVERAGE(fact_now_tracking[in_progress_days])
+		formatString: #,##0.0
+		displayFolder: NoW Tracking
+		lineageTag: 0cd295c8-c0be-48d6-95ae-c5cf55441e84
+
+	/// Average days in progress minus completed delay days.
+	measure 'Avg Net Days' = AVERAGE(fact_now_tracking[net_days])
+		formatString: #,##0.0
+		displayFolder: NoW Tracking
+		lineageTag: 79192864-2ba8-4a12-90ef-4dbe3f78aeb6
+
+	/// Days lost to completed delays.
+	measure 'Total Delay Days' = SUM(fact_now_tracking[total_delay_days])
+		formatString: #,##0
+		displayFolder: NoW Tracking
+		lineageTag: 190c33c9-9821-44ff-83cd-62b26d8860b7
+
+	column now_application_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 2da19949-f753-46bb-a5fc-3ac04d23f121
+		sourceLineageTag: now_application_id
+		summarizeBy: none
+		sourceColumn: now_application_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column now_application_guid
+		dataType: string
+		isHidden
+		lineageTag: 48d63156-5f0a-4d49-bf75-2d6eb9efd8ed
+		sourceLineageTag: now_application_guid
+		summarizeBy: none
+		sourceColumn: now_application_guid
+
+		annotation SummarizationSetBy = Automatic
+
+	column now_number
+		dataType: string
+		lineageTag: 0f0d2f8f-35d3-4420-a376-179360432264
+		sourceLineageTag: now_number
+		summarizeBy: none
+		sourceColumn: now_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column mine_guid
+		dataType: string
+		isHidden
+		lineageTag: 78c73715-1725-4c0b-a7f0-fa0304333c37
+		sourceLineageTag: mine_guid
+		summarizeBy: none
+		sourceColumn: mine_guid
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mine_SK
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 44105534-ffd5-476b-8359-c339649ec419
+		sourceLineageTag: Mine_SK
+		summarizeBy: none
+		sourceColumn: Mine_SK
+
+		annotation SummarizationSetBy = Automatic
+
+	column mine_name
+		dataType: string
+		lineageTag: 1c500322-9b7a-4464-8c25-e5a5d3b644e6
+		sourceLineageTag: mine_name
+		summarizeBy: none
+		sourceColumn: mine_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column mine_region
+		dataType: string
+		lineageTag: a04d3656-0486-4037-b30d-e7c010711544
+		sourceLineageTag: mine_region
+		summarizeBy: none
+		sourceColumn: mine_region
+
+		annotation SummarizationSetBy = Automatic
+
+	column permittee
+		dataType: string
+		lineageTag: a7a73bb3-4e70-43b4-b721-1948148f31bc
+		sourceLineageTag: permittee
+		summarizeBy: none
+		sourceColumn: permittee
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_permittee
+		dataType: int64
+		formatString: 0
+		lineageTag: e00e9a10-c8c9-4e92-b673-aa96727ac0c4
+		sourceLineageTag: has_permittee
+		summarizeBy: none
+		sourceColumn: has_permittee
+
+		annotation SummarizationSetBy = Automatic
+
+	column inspector
+		dataType: string
+		lineageTag: 66fedf6d-cbd2-492b-9664-5a93908f3ee2
+		sourceLineageTag: inspector
+		summarizeBy: none
+		sourceColumn: inspector
+
+		annotation SummarizationSetBy = Automatic
+
+	column lead_inspector_party_guid
+		dataType: string
+		isHidden
+		lineageTag: 7138c95b-f5ce-463d-b746-0bc21824bf2d
+		sourceLineageTag: lead_inspector_party_guid
+		summarizeBy: none
+		sourceColumn: lead_inspector_party_guid
+
+		annotation SummarizationSetBy = Automatic
+
+	column type_of_application
+		dataType: string
+		lineageTag: 88a54ef1-db40-4d80-87db-abf0a463cc16
+		sourceLineageTag: type_of_application
+		summarizeBy: none
+		sourceColumn: type_of_application
+
+		annotation SummarizationSetBy = Automatic
+
+	column now_application_status_code
+		dataType: string
+		lineageTag: 9128e4c6-cca7-4fd6-b16a-ac955bfece0d
+		sourceLineageTag: now_application_status_code
+		summarizeBy: none
+		sourceColumn: now_application_status_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column submitted_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 039176af-ef67-43b8-82fe-5ad83492d70b
+		sourceLineageTag: submitted_date
+		summarizeBy: none
+		sourceColumn: submitted_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column submitted_date_key
+		dataType: dateTime
+		formatString: Short Date
+		isHidden
+		lineageTag: 08f35c35-97c1-45e0-8431-87f3577c250a
+		sourceLineageTag: submitted_date_key
+		summarizeBy: none
+		sourceColumn: submitted_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column received_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 29bae8fb-c942-402c-9cce-c023d44ee76d
+		sourceLineageTag: received_date
+		summarizeBy: none
+		sourceColumn: received_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column received_date_key
+		dataType: dateTime
+		formatString: Short Date
+		isHidden
+		lineageTag: 7b471bb5-b410-4c67-8e8e-1a8b0da1a0c5
+		sourceLineageTag: received_date_key
+		summarizeBy: none
+		sourceColumn: received_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column liability_adjustment
+		dataType: decimal
+		formatString: #,##0.0
+		lineageTag: 4263665b-04fb-4947-8ef2-012516963dc5
+		sourceLineageTag: liability_adjustment
+		summarizeBy: none
+		sourceColumn: liability_adjustment
+
+		annotation SummarizationSetBy = Automatic
+
+	column security_received_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 00d25667-75ca-426c-b3c4-b5310c68a58b
+		sourceLineageTag: security_received_date
+		summarizeBy: none
+		sourceColumn: security_received_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column bond_requested
+		dataType: int64
+		formatString: 0
+		lineageTag: 76107bbe-7cac-4087-a347-a366f5acca31
+		sourceLineageTag: bond_requested
+		summarizeBy: none
+		sourceColumn: bond_requested
+
+		annotation SummarizationSetBy = Automatic
+
+	column delay_description
+		dataType: string
+		lineageTag: ad44905b-8293-4f57-bfa8-dd120707ac13
+		sourceLineageTag: delay_description
+		summarizeBy: none
+		sourceColumn: delay_description
+
+		annotation SummarizationSetBy = Automatic
+
+	column delay_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 9267ae83-3b23-471c-b0c5-c241efdcd5bd
+		sourceLineageTag: delay_count
+		summarizeBy: none
+		sourceColumn: delay_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column open_delay_count
+		dataType: int64
+		formatString: 0
+		lineageTag: f28b063d-479f-4988-ae6d-abe758ab0e34
+		sourceLineageTag: open_delay_count
+		summarizeBy: none
+		sourceColumn: open_delay_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_delay_days
+		dataType: decimal
+		formatString: #,##0.0
+		lineageTag: 85d9389b-50b4-4e61-822d-2fc24e9f29ca
+		sourceLineageTag: total_delay_days
+		summarizeBy: none
+		sourceColumn: total_delay_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column in_progress_days
+		dataType: decimal
+		formatString: #,##0.0
+		lineageTag: 4fd035df-1cf2-48a2-b4ac-190016b6fbd0
+		sourceLineageTag: in_progress_days
+		summarizeBy: none
+		sourceColumn: in_progress_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column net_days
+		dataType: decimal
+		formatString: #,##0.0
+		lineageTag: b8036a8f-2140-4ada-b38c-10814834165a
+		sourceLineageTag: net_days
+		summarizeBy: none
+		sourceColumn: net_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_legacy_submission
+		dataType: int64
+		formatString: 0
+		lineageTag: 57bd1211-c73c-4833-96bf-4db90352a309
+		sourceLineageTag: has_legacy_submission
+		summarizeBy: none
+		sourceColumn: has_legacy_submission
+
+		annotation SummarizationSetBy = Automatic
+
+	column built_date
+		dataType: dateTime
+		formatString: Short Date
+		isHidden
+		lineageTag: 690b81a3-21c5-400e-b2b4-4fd0e423f7f1
+		sourceLineageTag: built_date
+		summarizeBy: none
+		sourceColumn: built_date
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_now_tracking = entity
+		mode: directLake
+		source
+			entityName: fact_now_tracking
+			schemaName: gold
+			expressionSource: 'DirectLake - lh_gold'

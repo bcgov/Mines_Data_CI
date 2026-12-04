@@ -14,4 +14,6 @@ annotation PBI_ProTooling = ["DirectLakeOnOneLakeInWeb","MCP-PBIModeling","WebMo
 
 ref table fact_now_application
 ref table dim_date
-
+ref table fact_now_tracking
+ref table fact_now_stage
+ref table fact_now_delay
