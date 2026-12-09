@@ -4972,8 +4972,7 @@ FROM nris.legislation_compliance_article',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
-GO
-;
+GO;
 
 /*
 MTA ingestion pipeline control
@@ -5034,6 +5033,7 @@ FROM MTA.MTA_ACQUIRED_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_ADDRESS
 -- The notes allow inserts and updates. ADDRESS_ID identifies an address and would miss updates to
@@ -5055,6 +5055,7 @@ FROM MTA.MTA_ADDRESS',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_ADDRESS_TYPE
 -- The notes allow inserts and updates. No last-modified column is listed.
@@ -5075,6 +5076,7 @@ FROM MTA.MTA_ADDRESS_TYPE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_AGENT_PROFILE
 -- The notes allow inserts, updates, and deletes. No last-modified column or delete feed is listed.
@@ -5094,6 +5096,7 @@ FROM MTA.MTA_AGENT_PROFILE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_AGENT_PROFILE_ACTION_CODE
 -- The inventory explicitly specifies Full Load.
@@ -5114,6 +5117,7 @@ FROM MTA.MTA_AGENT_PROFILE_ACTION_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_AGENT_PROFILE_HIST
 -- The notes describe an append-only history. Confirm event IDs advance with insert visibility and
@@ -5134,6 +5138,7 @@ FROM MTA.MTA_AGENT_PROFILE_HIST',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_AGENT_PROF_MANGMT_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5152,6 +5157,7 @@ FROM MTA.MTA_AGENT_PROF_MANGMT_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_AGENT_PROF_PERMISSION_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5170,6 +5176,7 @@ FROM MTA.MTA_AGENT_PROF_PERMISSION_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_ALIEN_CLASS_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5188,6 +5195,7 @@ FROM MTA.MTA_ALIEN_CLASS_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_ALIEN_SAVE_EXCEPT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5207,6 +5215,7 @@ FROM MTA.MTA_ALIEN_SAVE_EXCEPT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_ALIEN_SAVE_EXCEPT_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5225,6 +5234,7 @@ FROM MTA.MTA_ALIEN_SAVE_EXCEPT_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_ALIEN_SAVE_EXCEPT_TEN_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5243,6 +5253,7 @@ FROM MTA.MTA_ALIEN_SAVE_EXCEPT_TEN_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_ALIEN_TYPE_CLASS_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5261,6 +5272,7 @@ FROM MTA.MTA_ALIEN_TYPE_CLASS_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_ALIEN_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5279,6 +5291,7 @@ FROM MTA.MTA_ALIEN_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_AMALGAMATION
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5297,6 +5310,7 @@ FROM MTA.MTA_AMALGAMATION',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_AMALGAMATION_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5315,6 +5329,7 @@ FROM MTA.MTA_AMALGAMATION_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_APPLICATION
 -- SUBMISSION_DATE records submission and would miss changes to APPLICATION_STATUS_CODE.
@@ -5334,6 +5349,7 @@ FROM MTA.MTA_APPLICATION',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_APPLICATION_STATUS_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5353,6 +5369,7 @@ FROM MTA.MTA_APPLICATION_STATUS_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_APPLI_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5372,6 +5389,7 @@ FROM MTA.MTA_APPLI_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_AUTHORITY_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5390,6 +5408,7 @@ FROM MTA.MTA_AUTHORITY_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_BCGS_MAPS_MINING_DIV_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5408,6 +5427,7 @@ FROM MTA.MTA_BCGS_MAPS_MINING_DIV_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_BILL_OF_SALE_COMP_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5426,6 +5446,7 @@ FROM MTA.MTA_BILL_OF_SALE_COMP_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_BILL_OF_SALE_EVT_TEN_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5444,6 +5465,7 @@ FROM MTA.MTA_BILL_OF_SALE_EVT_TEN_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_BILL_OF_SALE_INIT_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5462,6 +5484,7 @@ FROM MTA.MTA_BILL_OF_SALE_INIT_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_CANADIAN_STATUS_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5480,6 +5503,7 @@ FROM MTA.MTA_CANADIAN_STATUS_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_CARD_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5498,6 +5522,7 @@ FROM MTA.MTA_CARD_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_CELL_REASON_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5516,6 +5541,7 @@ FROM MTA.MTA_CELL_REASON_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_CELL_SPAN_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5534,6 +5560,7 @@ FROM MTA.MTA_CELL_SPAN_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_CELL_STATUS_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5552,6 +5579,7 @@ FROM MTA.MTA_CELL_STATUS_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_CELL_TENURE_GRID_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5570,6 +5598,7 @@ FROM MTA.MTA_CELL_TENURE_GRID_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_CG_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5588,6 +5617,7 @@ FROM MTA.MTA_CG_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_CLIENT_ACTIVATION
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5606,6 +5636,7 @@ FROM MTA.MTA_CLIENT_ACTIVATION',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_CLIENT_COMMENTS
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5624,6 +5655,7 @@ FROM MTA.MTA_CLIENT_COMMENTS',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_CLIENT_EVENT_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5642,6 +5674,7 @@ FROM MTA.MTA_CLIENT_EVENT_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_CLIENT_FMC_TEST_RESULT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5661,6 +5694,7 @@ FROM MTA.MTA_CLIENT_FMC_TEST_RESULT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_CLIENT_TENURE_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5679,6 +5713,7 @@ FROM MTA.MTA_CLIENT_TENURE_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_COAL_APP_STATUS_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5697,6 +5732,7 @@ FROM MTA.MTA_COAL_APP_STATUS_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_COAL_LEASE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5715,6 +5751,7 @@ FROM MTA.MTA_COAL_LEASE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_COAL_LEASE_APPLICATION
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5735,6 +5772,7 @@ FROM MTA.MTA_COAL_LEASE_APPLICATION',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_COAL_LEASE_APP_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5755,6 +5793,7 @@ FROM MTA.MTA_COAL_LEASE_APP_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_COAL_LEASE_APP_TENURE_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5773,6 +5812,7 @@ FROM MTA.MTA_COAL_LEASE_APP_TENURE_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_COAL_LICENSE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5792,6 +5832,7 @@ FROM MTA.MTA_COAL_LICENSE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_COAL_LICENSE_APPLICATION
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5812,6 +5853,7 @@ FROM MTA.MTA_COAL_LICENSE_APPLICATION',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_COAL_LICENSE_EXT_DET
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5831,6 +5873,7 @@ FROM MTA.MTA_COAL_LICENSE_EXT_DET',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_COAL_LICENSE_EXT_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5849,6 +5892,7 @@ FROM MTA.MTA_COAL_LICENSE_EXT_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_COAL_LIC_APPL_CHANGE_GTD
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5870,6 +5914,7 @@ FROM MTA.MTA_COAL_LIC_APPL_CHANGE_GTD',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_COAL_LIC_APP_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5889,6 +5934,7 @@ FROM MTA.MTA_COAL_LIC_APP_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_COAL_LIC_APP_REVIEW_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5908,6 +5954,7 @@ FROM MTA.MTA_COAL_LIC_APP_REVIEW_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_COAL_LIC_EXT_APPRV_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5926,6 +5973,7 @@ FROM MTA.MTA_COAL_LIC_EXT_APPRV_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_COAL_LIC_LAND_DIST_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5944,6 +5992,7 @@ FROM MTA.MTA_COAL_LIC_LAND_DIST_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_COMPLAINT_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5962,6 +6011,7 @@ FROM MTA.MTA_COMPLAINT_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_COMPLAINT_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5980,6 +6030,7 @@ FROM MTA.MTA_COMPLAINT_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_COMP_GRID_DETAILS
 EXEC [app].[usp_upsert_pipeline_control]
@@ -5998,6 +6049,7 @@ FROM MTA.MTA_COMP_GRID_DETAILS',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_CONVERSION_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6016,6 +6068,7 @@ FROM MTA.MTA_CONVERSION_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_CST_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6035,6 +6088,7 @@ FROM MTA.MTA_CST_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_DISTANCE_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6053,6 +6107,7 @@ FROM MTA.MTA_DISTANCE_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_DISTRICT_LOT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6071,6 +6126,7 @@ FROM MTA.MTA_DISTRICT_LOT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_DOCUMENT_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6089,6 +6145,7 @@ FROM MTA.MTA_DOCUMENT_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_ENCUMBRANCE_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6107,6 +6164,7 @@ FROM MTA.MTA_ENCUMBRANCE_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_ENCUMBRANCE_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6125,6 +6183,7 @@ FROM MTA.MTA_ENCUMBRANCE_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT
 -- The inventory lists entry, recording, and effective dates. None is identified as an update
@@ -6147,6 +6206,7 @@ FROM MTA.MTA_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_CST_CELL_INFO
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6166,6 +6226,7 @@ FROM MTA.MTA_EVENT_CST_CELL_INFO',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_DELETE_LOG
 -- Use the entry date to load new deletion records if this log is append-only. Loading the log does
@@ -6189,6 +6250,7 @@ FROM MTA.MTA_EVENT_DELETE_LOG',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_DOC_ATTACHMENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6207,6 +6269,7 @@ FROM MTA.MTA_EVENT_DOC_ATTACHMENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_FMC_CORPORATE_TEST
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6228,6 +6291,7 @@ FROM MTA.MTA_EVENT_FMC_CORPORATE_TEST',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_FMC_INDIVIDUAL_TEST
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6249,6 +6313,7 @@ FROM MTA.MTA_EVENT_FMC_INDIVIDUAL_TEST',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_FMC_PARTNER_TEST
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6270,6 +6335,7 @@ FROM MTA.MTA_EVENT_FMC_PARTNER_TEST',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_FN_CNSLT_SCOPE_CFG
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6288,6 +6354,7 @@ FROM MTA.MTA_EVENT_FN_CNSLT_SCOPE_CFG',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_FN_NOTIFICATION_AREA
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6307,6 +6374,7 @@ FROM MTA.MTA_EVENT_FN_NOTIFICATION_AREA',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_FN_NOTIFICATION_DET
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6325,6 +6393,7 @@ FROM MTA.MTA_EVENT_FN_NOTIFICATION_DET',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_FN_REGISTER_NOTI
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6345,6 +6414,7 @@ FROM MTA.MTA_EVENT_FN_REGISTER_NOTI',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_FN_REGISTER_NOT_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6363,6 +6433,7 @@ FROM MTA.MTA_EVENT_FN_REGISTER_NOT_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_GRID_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6381,6 +6452,7 @@ FROM MTA.MTA_EVENT_GRID_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_HIST_ADDRESS
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6399,6 +6471,7 @@ FROM MTA.MTA_EVENT_HIST_ADDRESS',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_SUBMITTER_INFO
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6417,6 +6490,7 @@ FROM MTA.MTA_EVENT_SUBMITTER_INFO',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_SUMMARY_COST_INFO
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6435,6 +6509,7 @@ FROM MTA.MTA_EVENT_SUMMARY_COST_INFO',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_TENURE_COST_INFO
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6453,6 +6528,7 @@ FROM MTA.MTA_EVENT_TENURE_COST_INFO',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_TENURE_GRID_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6471,6 +6547,7 @@ FROM MTA.MTA_EVENT_TENURE_GRID_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_TENURE_HOLDER_INFO
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6489,6 +6566,7 @@ FROM MTA.MTA_EVENT_TENURE_HOLDER_INFO',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_TENURE_INFO
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6514,6 +6592,7 @@ FROM MTA.MTA_EVENT_TENURE_INFO',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6533,6 +6612,7 @@ FROM MTA.MTA_EVENT_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_WORK_VALUE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6551,6 +6631,7 @@ FROM MTA.MTA_EVENT_WORK_VALUE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EVENT_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6569,6 +6650,7 @@ FROM MTA.MTA_EVENT_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_EXPCELLEVENT_CLIENT_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6587,6 +6669,7 @@ FROM MTA.MTA_EXPCELLEVENT_CLIENT_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FMC
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6606,6 +6689,7 @@ FROM MTA.MTA_FMC',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FMCA_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6625,6 +6709,7 @@ FROM MTA.MTA_FMCA_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FMC_BKUP_20120919
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6644,6 +6729,7 @@ FROM MTA.MTA_FMC_BKUP_20120919',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FMC_CLIENT_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6662,6 +6748,7 @@ FROM MTA.MTA_FMC_CLIENT_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FMC_CORPORATE_TEST
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6681,6 +6768,7 @@ FROM MTA.MTA_FMC_CORPORATE_TEST',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FMC_EMBOSS_CONTROL
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6699,6 +6787,7 @@ FROM MTA.MTA_FMC_EMBOSS_CONTROL',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FMC_INDIVIDUAL_TEST
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6718,6 +6807,7 @@ FROM MTA.MTA_FMC_INDIVIDUAL_TEST',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FMC_INVALIDATION
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6738,6 +6828,7 @@ FROM MTA.MTA_FMC_INVALIDATION',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FMC_INVALIDATION_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6757,6 +6848,7 @@ FROM MTA.MTA_FMC_INVALIDATION_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FMC_PARTNERSHIP_TEST
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6776,6 +6868,7 @@ FROM MTA.MTA_FMC_PARTNERSHIP_TEST',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FMC_STATUS_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6794,6 +6887,7 @@ FROM MTA.MTA_FMC_STATUS_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FN_CONSULTATION_AREA
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6813,6 +6907,7 @@ FROM MTA.MTA_FN_CONSULTATION_AREA',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FN_CONSULTATION_SCOPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6831,6 +6926,7 @@ FROM MTA.MTA_FN_CONSULTATION_SCOPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FN_EVENT_EMAIL_NOTI
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6849,6 +6945,7 @@ FROM MTA.MTA_FN_EVENT_EMAIL_NOTI',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FN_EVENT_EMAIL_NOTI_DET
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6867,6 +6964,7 @@ FROM MTA.MTA_FN_EVENT_EMAIL_NOTI_DET',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FN_NOTIFI_GEOPROC_LOG
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6886,6 +6984,7 @@ FROM MTA.MTA_FN_NOTIFI_GEOPROC_LOG',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FN_REGISTER_NOTIFICATION
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6906,6 +7005,7 @@ FROM MTA.MTA_FN_REGISTER_NOTIFICATION',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FN_REGISTER_NOTI_AREA
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6924,6 +7024,7 @@ FROM MTA.MTA_FN_REGISTER_NOTI_AREA',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FORFEITURE_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6942,6 +7043,7 @@ FROM MTA.MTA_FORFEITURE_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FOUR_POST_CLAIM
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6962,6 +7064,7 @@ FROM MTA.MTA_FOUR_POST_CLAIM',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FRACTIONAL_CLAIM
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6981,6 +7084,7 @@ FROM MTA.MTA_FRACTIONAL_CLAIM',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_FREQUENCY_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -6999,6 +7103,7 @@ FROM MTA.MTA_FREQUENCY_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_GARMS_ERROR_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7017,6 +7122,7 @@ FROM MTA.MTA_GARMS_ERROR_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_GARMS_PROCESSING_LOG
 -- Confirm the first insert sets LAST_EXECUTION and every later change to the log row advances it.
@@ -7038,6 +7144,7 @@ FROM MTA.MTA_GARMS_PROCESSING_LOG',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_GARMS_RECONC_SERVICE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7056,6 +7163,7 @@ FROM MTA.MTA_GARMS_RECONC_SERVICE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_GARMS_TRANS_SCHEDULE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7074,6 +7182,7 @@ FROM MTA.MTA_GARMS_TRANS_SCHEDULE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_GEOPROCESSING_LOG
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7093,6 +7202,7 @@ FROM MTA.MTA_GEOPROCESSING_LOG',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_GEOPROCESSING_STATUS_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7111,6 +7221,7 @@ FROM MTA.MTA_GEOPROCESSING_STATUS_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_GEOPROCESSING_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7129,6 +7240,7 @@ FROM MTA.MTA_GEOPROCESSING_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_GPS_DETAIL
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7152,6 +7264,7 @@ FROM MTA.MTA_GPS_DETAIL',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_GPS_DETAIL_DIST_TYP_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7170,6 +7283,7 @@ FROM MTA.MTA_GPS_DETAIL_DIST_TYP_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_GPS_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7189,6 +7303,7 @@ FROM MTA.MTA_GPS_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_GPS_READING
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7207,6 +7322,7 @@ FROM MTA.MTA_GPS_READING',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_GRID_LOCK_STATUS
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7225,6 +7341,7 @@ FROM MTA.MTA_GRID_LOCK_STATUS',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_HOLIDAY_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7243,6 +7360,7 @@ FROM MTA.MTA_HOLIDAY_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_INCLUSION_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7261,6 +7379,7 @@ FROM MTA.MTA_INCLUSION_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_LEASE_APP_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7280,6 +7399,7 @@ FROM MTA.MTA_LEASE_APP_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_LEASE_APP_STATUS_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7298,6 +7418,7 @@ FROM MTA.MTA_LEASE_APP_STATUS_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_LEASE_EXTENSION_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7316,6 +7437,7 @@ FROM MTA.MTA_LEASE_EXTENSION_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_LEASE_ISSUANCE_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7335,6 +7457,7 @@ FROM MTA.MTA_LEASE_ISSUANCE_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_LEASE_PAYMENT_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7353,6 +7476,7 @@ FROM MTA.MTA_LEASE_PAYMENT_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_LOT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7376,6 +7500,7 @@ FROM MTA.MTA_LOT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_LOTSTATCHG_STATCD_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7394,6 +7519,7 @@ FROM MTA.MTA_LOTSTATCHG_STATCD_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_LOT_BCGS_MAPS_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7412,6 +7538,7 @@ FROM MTA.MTA_LOT_BCGS_MAPS_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_LOT_CLASS_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7430,6 +7557,7 @@ FROM MTA.MTA_LOT_CLASS_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_LOT_METHOD_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7448,6 +7576,7 @@ FROM MTA.MTA_LOT_METHOD_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_LOT_NOTES
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7466,6 +7595,7 @@ FROM MTA.MTA_LOT_NOTES',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_LOT_NTS_MAPS_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7484,6 +7614,7 @@ FROM MTA.MTA_LOT_NTS_MAPS_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_LOT_PERIMETER
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7502,6 +7633,7 @@ FROM MTA.MTA_LOT_PERIMETER',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_LOT_REVIEWED_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7520,6 +7652,7 @@ FROM MTA.MTA_LOT_REVIEWED_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_LOT_STATUS_CHANGE_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7538,6 +7671,7 @@ FROM MTA.MTA_LOT_STATUS_CHANGE_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_LOT_STATUS_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7556,6 +7690,7 @@ FROM MTA.MTA_LOT_STATUS_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_LOT_SURVEY_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7574,6 +7709,7 @@ FROM MTA.MTA_LOT_SURVEY_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_LPM_SPREADSHEET_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7592,6 +7728,7 @@ FROM MTA.MTA_LPM_SPREADSHEET_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_LPM_SPREADSHEET_TEN_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7610,6 +7747,7 @@ FROM MTA.MTA_LPM_SPREADSHEET_TEN_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_MAPPING_OPERATION_DETAIL
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7629,6 +7767,7 @@ FROM MTA.MTA_MAPPING_OPERATION_DETAIL',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_MAPPING_OPERATION_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7647,6 +7786,7 @@ FROM MTA.MTA_MAPPING_OPERATION_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_MEM_CLIENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7667,6 +7807,7 @@ FROM MTA.MTA_MEM_CLIENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_MESSAGE_BOARD
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7686,6 +7827,7 @@ FROM MTA.MTA_MESSAGE_BOARD',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_MESSAGE_POSTINGS_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7705,6 +7847,7 @@ FROM MTA.MTA_MESSAGE_POSTINGS_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_MESSAGE_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7723,6 +7866,7 @@ FROM MTA.MTA_MESSAGE_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_MIDA_MTO_CLIENT_MAPPING
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7741,6 +7885,7 @@ FROM MTA.MTA_MIDA_MTO_CLIENT_MAPPING',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_MIDA_REP_CLIENT_LOG
 -- Confirm DATE_UPDATED is populated on insert and advanced on each update. DATE_ADDED alone would
@@ -7761,6 +7906,7 @@ FROM MTA.MTA_MIDA_REP_CLIENT_LOG',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_MIDA_REP_ERROR_LOG
 -- Confirm error rows are appended with a non-null log timestamp and existing error rows are
@@ -7785,6 +7931,7 @@ FROM MTA.MTA_MIDA_REP_ERROR_LOG',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_MIDA_REP_EVENT_LOG
 -- Confirm DATE_UPDATED is populated on insert and advanced on each update. DATE_ADDED alone would
@@ -7805,6 +7952,7 @@ FROM MTA.MTA_MIDA_REP_EVENT_LOG',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_MIDA_REP_TENURE_LOG
 -- Confirm DATE_UPDATED is populated on insert and advanced on each update. DATE_ADDED alone would
@@ -7825,6 +7973,7 @@ FROM MTA.MTA_MIDA_REP_TENURE_LOG',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_MINING_DIVISION_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7843,6 +7992,7 @@ FROM MTA.MTA_MINING_DIVISION_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_MINING_LEASE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7861,6 +8011,7 @@ FROM MTA.MTA_MINING_LEASE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_NTS_MAPS_LAND_DIST_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7879,6 +8030,7 @@ FROM MTA.MTA_NTS_MAPS_LAND_DIST_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_NTS_MAPS_MINING_DIV_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7897,6 +8049,7 @@ FROM MTA.MTA_NTS_MAPS_MINING_DIV_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_OFFICER_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7915,6 +8068,7 @@ FROM MTA.MTA_OFFICER_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_OFFICE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7933,6 +8087,7 @@ FROM MTA.MTA_OFFICE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_ONE_POST_CLAIM
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7953,6 +8108,7 @@ FROM MTA.MTA_ONE_POST_CLAIM',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_ORGANIZATION
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7972,6 +8128,7 @@ FROM MTA.MTA_ORGANIZATION',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_ORGANIZATION_TYPE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -7990,6 +8147,7 @@ FROM MTA.MTA_ORGANIZATION_TYPE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_OVERLAP_EVENT_TENURE_DOC
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8008,6 +8166,7 @@ FROM MTA.MTA_OVERLAP_EVENT_TENURE_DOC',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_OVERLAP_REPORT_GEOPROC_LOG
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8027,6 +8186,7 @@ FROM MTA.MTA_OVERLAP_REPORT_GEOPROC_LOG',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_OWNERSHIP_TRANSFER_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8045,6 +8205,7 @@ FROM MTA.MTA_OWNERSHIP_TRANSFER_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PAYMENT
 -- The transaction and processing dates are lifecycle milestones. The inventory does not show a
@@ -8066,6 +8227,7 @@ FROM MTA.MTA_PAYMENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PAYMENT_BCEP_LOG
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8088,6 +8250,7 @@ FROM MTA.MTA_PAYMENT_BCEP_LOG',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PAYMENT_BCONLINE_LOG
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8108,6 +8271,7 @@ FROM MTA.MTA_PAYMENT_BCONLINE_LOG',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PAYMENT_BEANSTREAM_LOG
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8129,6 +8293,7 @@ FROM MTA.MTA_PAYMENT_BEANSTREAM_LOG',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PAYMENT_DETAILS
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8147,6 +8312,7 @@ FROM MTA.MTA_PAYMENT_DETAILS',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PAYMENT_EIGEN_LOG
 -- Confirm the receipt timestamp is populated on insert, rows are append-only, and delayed receipts
@@ -8170,6 +8336,7 @@ FROM MTA.MTA_PAYMENT_EIGEN_LOG',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PAYMENT_EVENT_FEE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8190,6 +8357,7 @@ FROM MTA.MTA_PAYMENT_EVENT_FEE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PAYMENT_FRONTCOUNTER_LOG
 -- Confirm UPDATE_DATE is populated for every insert and advanced on each status change, retry, or
@@ -8211,6 +8379,7 @@ FROM MTA.MTA_PAYMENT_FRONTCOUNTER_LOG',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PAYMENT_GARMS_LOG
 -- Confirm UPDATE_DATE is populated on insert and advanced on each update.
@@ -8231,6 +8400,7 @@ FROM MTA.MTA_PAYMENT_GARMS_LOG',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PAYMENT_METHOD_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8249,6 +8419,7 @@ FROM MTA.MTA_PAYMENT_METHOD_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PAYMENT_RMS_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8267,6 +8438,7 @@ FROM MTA.MTA_PAYMENT_RMS_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PAYMENT_STATUS_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8285,6 +8457,7 @@ FROM MTA.MTA_PAYMENT_STATUS_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PAYMENT_UNIT_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8303,6 +8476,7 @@ FROM MTA.MTA_PAYMENT_UNIT_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PERSON
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8321,6 +8495,7 @@ FROM MTA.MTA_PERSON',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PERSON_ORGANIZATION
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8342,6 +8517,7 @@ FROM MTA.MTA_PERSON_ORGANIZATION',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PERSON_ORG_ADDRESSES
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8360,6 +8536,7 @@ FROM MTA.MTA_PERSON_ORG_ADDRESSES',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PLACER_LEASE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8378,6 +8555,7 @@ FROM MTA.MTA_PLACER_LEASE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PLACER_LEASE_1988
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8402,6 +8580,7 @@ FROM MTA.MTA_PLACER_LEASE_1988',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PLACER_TWO_POST_CLAIM
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8425,6 +8604,7 @@ FROM MTA.MTA_PLACER_TWO_POST_CLAIM',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_POST
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8443,6 +8623,7 @@ FROM MTA.MTA_POST',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_POST_TENURE_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8461,6 +8642,7 @@ FROM MTA.MTA_POST_TENURE_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_POST_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8479,6 +8661,7 @@ FROM MTA.MTA_POST_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PROTECTION_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8497,6 +8680,7 @@ FROM MTA.MTA_PROTECTION_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PROTECTION_RELEASE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8515,6 +8699,7 @@ FROM MTA.MTA_PROTECTION_RELEASE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_PROTECTION_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8533,6 +8718,7 @@ FROM MTA.MTA_PROTECTION_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_REDUCTION_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8551,6 +8737,7 @@ FROM MTA.MTA_REDUCTION_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_REDU_GRID_DELETED_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8569,6 +8756,7 @@ FROM MTA.MTA_REDU_GRID_DELETED_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_REFUND_PAYMENT_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8587,6 +8775,7 @@ FROM MTA.MTA_REFUND_PAYMENT_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_REGION_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8605,6 +8794,7 @@ FROM MTA.MTA_REGION_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_RESERVATION_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8623,6 +8813,7 @@ FROM MTA.MTA_RESERVATION_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_RESPONSE_STATUS_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8641,6 +8832,7 @@ FROM MTA.MTA_RESPONSE_STATUS_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SECURITY_ACCESS_LOGIN
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8659,6 +8851,7 @@ FROM MTA.MTA_SECURITY_ACCESS_LOGIN',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SECURITY_DAO_PROXY
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8677,6 +8870,7 @@ FROM MTA.MTA_SECURITY_DAO_PROXY',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SECURITY_GROUP
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8695,6 +8889,7 @@ FROM MTA.MTA_SECURITY_GROUP',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SECURITY_ROLE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8713,6 +8908,7 @@ FROM MTA.MTA_SECURITY_ROLE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SEC_ACCESS_CTRL_ACTION
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8731,6 +8927,7 @@ FROM MTA.MTA_SEC_ACCESS_CTRL_ACTION',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SEC_LOGIN_GROUP_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8749,6 +8946,7 @@ FROM MTA.MTA_SEC_LOGIN_GROUP_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SEC_ROLE_ACTION_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8767,6 +8965,7 @@ FROM MTA.MTA_SEC_ROLE_ACTION_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SEC_ROLE_DAO_PROXY_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8785,6 +8984,7 @@ FROM MTA.MTA_SEC_ROLE_DAO_PROXY_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SENDER_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8803,6 +9003,7 @@ FROM MTA.MTA_SENDER_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SITE
 -- Creation, review, and termination dates track separate milestones. The inventory does not show a
@@ -8827,6 +9028,7 @@ FROM MTA.MTA_SITE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SITE_CHANGE_STEP_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8846,6 +9048,7 @@ FROM MTA.MTA_SITE_CHANGE_STEP_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SITE_CONDITION
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8864,6 +9067,7 @@ FROM MTA.MTA_SITE_CONDITION',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SITE_CONDITION_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8882,6 +9086,7 @@ FROM MTA.MTA_SITE_CONDITION_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SITE_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8900,6 +9105,7 @@ FROM MTA.MTA_SITE_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SITE_EVENT_HIST_STEPS
 -- Confirm each history step is appended with an entry timestamp, including public-access changes,
@@ -8923,6 +9129,7 @@ FROM MTA.MTA_SITE_EVENT_HIST_STEPS',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SITE_EVENT_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8941,6 +9148,7 @@ FROM MTA.MTA_SITE_EVENT_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SITE_ORDER_RESTR_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8959,6 +9167,7 @@ FROM MTA.MTA_SITE_ORDER_RESTR_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SITE_PROJECT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8977,6 +9186,7 @@ FROM MTA.MTA_SITE_PROJECT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SITE_REASON_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -8995,6 +9205,7 @@ FROM MTA.MTA_SITE_REASON_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SITE_STATUS_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9013,6 +9224,7 @@ FROM MTA.MTA_SITE_STATUS_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SITE_STEP_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9032,6 +9244,7 @@ FROM MTA.MTA_SITE_STEP_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SKETCH_LOG
 -- Confirm each log entry has a non-null log date and existing entries are immutable.
@@ -9053,6 +9266,7 @@ FROM MTA.MTA_SKETCH_LOG',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SOW_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9072,6 +9286,7 @@ FROM MTA.MTA_SOW_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SOW_EVENT_REPORT_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9090,6 +9305,7 @@ FROM MTA.MTA_SOW_EVENT_REPORT_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SOW_LOTS
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9108,6 +9324,7 @@ FROM MTA.MTA_SOW_LOTS',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SOW_REPORT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9126,6 +9343,7 @@ FROM MTA.MTA_SOW_REPORT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SOW_REPORT_DOC_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9144,6 +9362,7 @@ FROM MTA.MTA_SOW_REPORT_DOC_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SOW_WORK_TYPE_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9162,6 +9381,7 @@ FROM MTA.MTA_SOW_WORK_TYPE_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SUBDIVISION_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9180,6 +9400,7 @@ FROM MTA.MTA_SUBDIVISION_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SUBD_TENURE_CELL_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9198,6 +9419,7 @@ FROM MTA.MTA_SUBD_TENURE_CELL_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SURVEY_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9216,6 +9438,7 @@ FROM MTA.MTA_SURVEY_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_SURVEY_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9234,6 +9457,7 @@ FROM MTA.MTA_SURVEY_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_TENURE
 -- ISSUE_DATE and GOOD_TO_DATE are business dates. A separate last-modified column would be needed
@@ -9258,6 +9482,7 @@ FROM MTA.MTA_TENURE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_TENURE_BCGS_MAPS_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9276,6 +9501,7 @@ FROM MTA.MTA_TENURE_BCGS_MAPS_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_TENURE_CIL_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9294,6 +9520,7 @@ FROM MTA.MTA_TENURE_CIL_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_TENURE_COAL_GRID_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9312,6 +9539,7 @@ FROM MTA.MTA_TENURE_COAL_GRID_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_TENURE_DELETE_LOG
 -- Use the entry date to load new deletion records if this log is append-only. Loading the log does
@@ -9334,6 +9562,7 @@ FROM MTA.MTA_TENURE_DELETE_LOG',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_TENURE_EVENT_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9352,6 +9581,7 @@ FROM MTA.MTA_TENURE_EVENT_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_TENURE_GRID_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9370,6 +9600,7 @@ FROM MTA.MTA_TENURE_GRID_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_TENURE_NTS_MAPS_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9388,6 +9619,7 @@ FROM MTA.MTA_TENURE_NTS_MAPS_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_TENURE_SOW_XREF
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9407,6 +9639,7 @@ FROM MTA.MTA_TENURE_SOW_XREF',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_TENURE_SUB_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9425,6 +9658,7 @@ FROM MTA.MTA_TENURE_SUB_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_TENURE_TRANSFER_DETAILS
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9443,6 +9677,7 @@ FROM MTA.MTA_TENURE_TRANSFER_DETAILS',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_TENURE_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9461,6 +9696,7 @@ FROM MTA.MTA_TENURE_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_TERMINATION_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9479,6 +9715,7 @@ FROM MTA.MTA_TERMINATION_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_TITLE_FILTER_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9497,6 +9734,7 @@ FROM MTA.MTA_TITLE_FILTER_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_TITLE_RULES
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9515,6 +9753,7 @@ FROM MTA.MTA_TITLE_RULES',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_TITLE_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9533,6 +9772,7 @@ FROM MTA.MTA_TITLE_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_TRANSACT_RQST_STATUS_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9551,6 +9791,7 @@ FROM MTA.MTA_TRANSACT_RQST_STATUS_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_TWO_POST_CLAIM
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9572,6 +9813,7 @@ FROM MTA.MTA_TWO_POST_CLAIM',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_USER_ACQUISITION_ATTEMPT
 -- Confirm attempt records are append-only and the timestamp is assigned when each attempt is
@@ -9594,6 +9836,7 @@ FROM MTA.MTA_USER_ACQUISITION_ATTEMPT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_USER_ACTIVATION_EVENT
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9612,6 +9855,7 @@ FROM MTA.MTA_USER_ACTIVATION_EVENT',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_WEB_SERVICE_RESPONSE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9630,6 +9874,7 @@ FROM MTA.MTA_WEB_SERVICE_RESPONSE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_WORK_TYPE_CODE
 EXEC [app].[usp_upsert_pipeline_control]
@@ -9649,6 +9894,7 @@ FROM MTA.MTA_WORK_TYPE_CODE',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+GO
 
 -- MTA.MTA_WORK_TYPE_ITEM_CODE
 EXEC [app].[usp_upsert_pipeline_control]
