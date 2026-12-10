@@ -4703,3 +4703,20 @@ FROM nris.legislation_compliance_article',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+
+-- add MTA_TENURE_TYPE_CODE --
+EXEC [app].[usp_upsert_pipeline_control]
+    @pipeline_name = 'pl_ingest_mto',
+    @source_system = 'MTOPROD',
+    @source_entity = 'MTA.MTA_TENURE_TYPE_CODE',
+    @source_connection_string = 'nrkdb02.bcgov:1521/mtoprod.nrs.bcgov',
+    @key_vault_url = 'https://mines-fabric-kv01.vault.azure.net/',
+    @target_schema = 'raw/parquet',
+    @target_table = 'MTA_TENURE_TYPE_CODE',
+    @source_query_template = 'SELECT * FROM MTA.MTA_TENURE_TYPE_CODE',
+    @watermark_column = 'MTA_TENURE_TYPE_CODE',
+    @primary_key = NULL,
+    @load_type = 'FULL',
+    @load_frequency = NULL,
+    @priority = 100,
+    @dependency_on = NULL;
