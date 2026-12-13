@@ -113,7 +113,7 @@ table fact_now_permit
 
 	measure 'MDP NI Last FY' = ```
 			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
-			RETURN CALCULATE ( [NoWs New Permits] + [NoWs Amendments], dim_date[fiscal_year] = fy - 1, dim_date[full_date] <= EDATE ( TODAY (), -12 ) )
+			RETURN CALCULATE ( [NoWs New Permits] + [NoWs Amendments], dim_date[fiscal_year] = fy - 1 )
 			```
 		displayFolder: MDP v2\Issued
 		lineageTag: cd9a6bbd-def6-4106-a579-f8dd4abb7bd2
