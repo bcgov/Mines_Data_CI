@@ -265,7 +265,7 @@ table fact_now_application
 
 	measure 'MDP NW Last FY' = ```
 			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
-			RETURN CALCULATE ( [NoWs Received Total], dim_date[fiscal_year] = fy - 1, dim_date[full_date] <= EDATE ( TODAY (), -12 ) )
+			RETURN CALCULATE ( [NoWs Received Total], dim_date[fiscal_year] = fy - 1 )
 			```
 		formatString: #,0
 		displayFolder: MDP v2\Received
