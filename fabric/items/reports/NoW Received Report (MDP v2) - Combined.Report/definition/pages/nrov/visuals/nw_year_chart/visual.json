@@ -70,7 +70,6 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Schema": "extension",
                       "Entity": "fact_now_application"
                     }
                   },
@@ -436,7 +435,6 @@
           "Measure": {
             "Expression": {
               "SourceRef": {
-                "Schema": "extension",
                 "Entity": "fact_now_application"
               }
             },
@@ -450,7 +448,6 @@
             {
               "Name": "f",
               "Entity": "fact_now_application",
-              "Schema": "extension",
               "Type": 0
             }
           ],
