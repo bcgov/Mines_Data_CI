@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Gold NoW Combined Semantic Model"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "9fbaa30c-b4a3-4484-b72b-5f0d3872b54d"
+  }
+}
