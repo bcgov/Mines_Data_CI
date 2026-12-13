@@ -1,0 +1,1006 @@
+table fact_now_application
+	lineageTag: 7d69cf72-25bd-4cf0-8338-7d6c1e3d8276
+	sourceLineageTag: [gold].[fact_now_application]
+
+	/// Report base: distinct NoW applications received, status <> PCO, exclude administrative amendments. Used for the commodity chart (sliced by notice_of_work_type_description).
+	measure 'NoWs Received Total' = CALCULATE(DISTINCTCOUNT(fact_now_application[now_application_id]), fact_now_application[now_application_status_code]<>"PCO", fact_now_application[is_administrative_amendment]=0)
+		formatString: #,##0
+		displayFolder: NoW Received KPIs
+		lineageTag: ce36246d-17c9-465e-b036-f8180c2b1460
+
+	/// FYTD received: distinct now_application_id by submitted_date, status<>PCO, exclude admin. DEMO ANCHOR: latest available data date (max submitted_date, capped at today); self-heals to true FYTD once current data lands.
+	measure 'NoWs Received FYTD' = VAR CurrentDate = TODAY() VAR FYStartYear = IF(MONTH(CurrentDate)>=4, YEAR(CurrentDate), YEAR(CurrentDate)-1) VAR FYStart = DATE(FYStartYear,4,1) RETURN CALCULATE(DISTINCTCOUNT(fact_now_application[now_application_id]), fact_now_application[submitted_date]>=FYStart, fact_now_application[submitted_date]<CurrentDate+1, fact_now_application[now_application_status_code]<>"PCO", fact_now_application[is_administrative_amendment]=0)
+		formatString: #,##0
+		displayFolder: NoW Received KPIs
+		lineageTag: fee58097-18e9-4e82-9e51-3898441c1459
+
+	/// Prior-FY comparison, same window one year earlier (status<>PCO, exclude admin).
+	measure 'NoWs Received Same Time Last FY' = VAR CurrentDate = TODAY() VAR FYStartYear = IF(MONTH(CurrentDate)>=4, YEAR(CurrentDate), YEAR(CurrentDate)-1) VAR LastFYStart = DATE(FYStartYear-1,4,1) VAR LastFYSameDate = DATE(YEAR(CurrentDate)-1, MONTH(CurrentDate), DAY(CurrentDate)) RETURN CALCULATE(DISTINCTCOUNT(fact_now_application[now_application_id]), fact_now_application[submitted_date]>=LastFYStart, fact_now_application[submitted_date]<LastFYSameDate+1, fact_now_application[now_application_status_code]<>"PCO", fact_now_application[is_administrative_amendment]=0)
+		formatString: #,##0
+		displayFolder: NoW Received KPIs
+		lineageTag: 6acdee05-6cfb-49e2-a550-7a5593c8ccc7
+
+	/// Last completed month up to the anchor date (status<>PCO, exclude admin).
+	measure 'NoWs Received Last Month' = VAR CurrentDate = TODAY() VAR ThisMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate),1) VAR LastMonthStart = EDATE(ThisMonthStart,-1) RETURN CALCULATE(DISTINCTCOUNT(fact_now_application[now_application_id]), fact_now_application[submitted_date]>=LastMonthStart, fact_now_application[submitted_date]<ThisMonthStart, fact_now_application[now_application_status_code]<>"PCO", fact_now_application[is_administrative_amendment]=0)
+		formatString: #,##0
+		displayFolder: NoW Received KPIs
+		lineageTag: 4567ee17-eb0d-4c0a-bdbf-7d416f9d1936
+
+	/// FYTD received minus same time last FY.
+	measure 'NoWs Received YoY Delta' = [NoWs Received FYTD] - [NoWs Received Same Time Last FY]
+		formatString: +#,0;-#,0;0
+		displayFolder: NoW Received KPIs
+		lineageTag: bcfae502-1d80-48f0-9f2d-049a4f0debcd
+
+	/// Series (Metabase 'New Permits'): distinct received New Permit applications, status<>PCO, exclude admin. By submitted_date via dim_date.
+	measure 'NoWs Received New Permits' = CALCULATE(DISTINCTCOUNT(fact_now_application[now_application_id]), fact_now_application[now_application_status_code]<>"PCO", fact_now_application[is_administrative_amendment]=0, fact_now_application[type_of_application]="New Permit")
+		formatString: #,##0
+		displayFolder: NoW Received Trend
+		lineageTag: 59126a5e-f016-4295-8b8c-441e430cb413
+
+	/// Series (Metabase 'Amendments'): distinct received Amendment applications, status<>PCO, exclude admin. By submitted_date via dim_date.
+	measure 'NoWs Received Amendments' = CALCULATE(DISTINCTCOUNT(fact_now_application[now_application_id]), fact_now_application[now_application_status_code]<>"PCO", fact_now_application[is_administrative_amendment]=0, fact_now_application[type_of_application]="Amendment")
+		formatString: #,##0
+		displayFolder: NoW Received Trend
+		lineageTag: 10142e1f-5a76-4b42-b6c6-5cabc9647dbf
+
+	/// Dynamic KPI card label for FYTD (anchored to latest available data).
+	measure 'Lbl NoW Received FYTD' = VAR d = TODAY() VAR s = IF(MONTH(d)>=4, YEAR(d), YEAR(d)-1) VAR fy = RIGHT(FORMAT(s,"0000"),2) & "/" & RIGHT(FORMAT(s+1,"0000"),2) RETURN "Number of NoWs Received FYTD " & fy & ""
+		displayFolder: NoW Received Card Labels
+		lineageTag: 69269ce3-983f-4e15-8731-bdf54f5c9d3e
+
+	/// Dynamic KPI card label for same-time-last-FY.
+	measure 'Lbl NoW Received Same Last FY' = VAR d = TODAY() VAR s = IF(MONTH(d)>=4, YEAR(d), YEAR(d)-1) VAR fyp = FORMAT(s-1,"0000") & "/" & RIGHT(FORMAT(s,"0000"),2) RETURN "Number of NoWs Received same time Last FY " & fyp
+		displayFolder: NoW Received Card Labels
+		lineageTag: 5a0c873d-77f1-40b5-bb9c-aa1e796f54fc
+
+	/// Dynamic KPI card label for last completed month.
+	measure 'Lbl NoW Received Last Month' = VAR d = TODAY() VAR s = IF(MONTH(d)>=4, YEAR(d), YEAR(d)-1) VAR fy = RIGHT(FORMAT(s,"0000"),2) & "/" & RIGHT(FORMAT(s+1,"0000"),2) VAR lm = FORMAT(EOMONTH(d,-1),"MMMM") RETURN "Number of NoWs Received Last Month " & lm & " FY " & fy
+		displayFolder: NoW Received Card Labels
+		lineageTag: b046346c-2b7f-47f2-87b6-e4c8bf2e2171
+
+	/// Dynamic data-freshness label = latest submitted_date in the gold data.
+	measure 'NoW Received Data As Of Label' = "Data current through " & FORMAT(MAX(fact_now_application[submitted_date]), "d MMM yyyy")
+		displayFolder: NoW Received Card Labels
+		lineageTag: 119dcdc3-ab29-4317-b994-48a37605acaf
+
+	/// Hidden 1/0 flag for the per-fiscal-year chart: the last 5 COMPLETED fiscal years (current FY excluded), rolling with TODAY(). Matches Metabase 3301 (FY2021/22-FY2025/26 on 23 Sep 2026). Visual filter: is 1.
+	measure 'Is Last 5 FY' = VAR d = TODAY() VAR s = IF ( MONTH ( d ) >= 4, YEAR ( d ), YEAR ( d ) - 1 ) VAR fy = SELECTEDVALUE ( dim_date[fiscal_year] ) RETURN IF ( NOT ISBLANK ( fy ) && fy >= s - 5 && fy <= s - 1, 1, 0 )
+		formatString: 0
+		isHidden
+		displayFolder: Chart Scope Flags
+		lineageTag: 5a646c53-ad95-476f-83ab-788a79f5fddc
+
+	/// Hidden 1/0 flag for the per-month-by-type chart: April of 3 fiscal years back up to today. Matches Metabase 3302 (Apr 2023 onward on 23 Sep 2026). Visual filter: is 1.
+	measure 'Is Last 3 FY Month' = VAR d = TODAY() VAR s = IF ( MONTH ( d ) >= 4, YEAR ( d ), YEAR ( d ) - 1 ) VAR m = MIN ( dim_date[full_date] ) RETURN IF ( NOT ISBLANK ( m ) && m >= DATE ( s - 3, 4, 1 ) && m <= d, 1, 0 )
+		formatString: 0
+		isHidden
+		displayFolder: Chart Scope Flags
+		lineageTag: 8dd27e28-39f7-42ec-b90f-41ac5875fea0
+
+	/// Hidden 1/0 flag for the per-month-by-commodity chart: April of last fiscal year up to today. Matches Metabase 3311 (Apr 2025 onward on 23 Sep 2026). Visual filter: is 1.
+	measure 'Is Last FY Month' = VAR d = TODAY() VAR s = IF ( MONTH ( d ) >= 4, YEAR ( d ), YEAR ( d ) - 1 ) VAR m = MIN ( dim_date[full_date] ) RETURN IF ( NOT ISBLANK ( m ) && m >= DATE ( s - 1, 4, 1 ) && m <= d, 1, 0 )
+		formatString: 0
+		isHidden
+		displayFolder: Chart Scope Flags
+		lineageTag: ac44d312-cc5d-407c-94ae-093c3c031f0e
+
+	measure 'MDP NR2 Mineral' = ```
+			CALCULATE ( [NoWs Received Total], fact_now_application[notice_of_work_type_description] = "Mineral" )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: d8348a71-3b15-4d4d-8f58-542fba1f9b37
+
+	measure 'MDP NR2 Placer' = ```
+			CALCULATE ( [NoWs Received Total], fact_now_application[notice_of_work_type_description] = "Placer Operations" )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 43a623c1-5122-4637-b58e-7c90aa2ae436
+
+	measure 'MDP NR2 Sand Gravel' = ```
+			CALCULATE ( [NoWs Received Total], fact_now_application[notice_of_work_type_description] = "Sand & Gravel" )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 1985aaa0-5252-4ddf-8c30-528292a0f090
+
+	measure 'MDP NR2 Quarry' = ```
+			CALCULATE ( [NoWs Received Total], fact_now_application[notice_of_work_type_description] IN { "Quarry - Industrial Mineral", "Quarry - Construction Aggregate" } )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 7561bad4-6bfe-4b1d-9c12-c3e2825cf82e
+
+	measure 'MDP NR2 Coal' = ```
+			CALCULATE ( [NoWs Received Total], fact_now_application[notice_of_work_type_description] = "Coal" )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: cdecb391-02ac-404f-81bb-c17883cfa094
+
+	measure 'MDP NR Last Two FY' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			VAR y = MAX ( dim_date[fiscal_year] )
+			RETURN IF ( y = fy || y = fy - 1, 1, 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: cc747306-b285-4406-8b3e-d87dcd97cfbc
+
+	measure 'MDP NR CM Headline' = ```
+			"Where this year’s " & FORMAT ( [NoWs Received FYTD], "#,0" ) & " applications came from"
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 54f9bf8c-618c-4936-9415-0a41568630a5
+
+	measure 'MDP NR CM AxisMax' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			VAR t = ADDCOLUMNS ( CROSSJOIN ( ALL ( fact_now_application[notice_of_work_type_description] ), CALCULATETABLE ( VALUES ( dim_date[fiscal_month_label] ), REMOVEFILTERS ( dim_date ), dim_date[fiscal_year] = fy ) ), "@a", [NoWs Received Total], "@b", ( CALCULATE ( [NoWs Received Total], DATEADD ( dim_date[full_date], -1, YEAR ), REMOVEFILTERS ( dim_date ) ) ) )
+			RETURN MAXX ( t, MAX ( [@a], [@b] ) ) * 1.18
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 9b371db4-07a2-49a7-8246-f51a25dd5872
+
+	measure 'MDP NR CM Last' = ```
+			CALCULATE ( [NoWs Received Total], DATEADD ( dim_date[full_date], -1, YEAR ), REMOVEFILTERS ( dim_date ) )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: bebfa3a7-8716-4654-9070-daf7e28950bf
+
+	measure 'MDP NR This FY Flag' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN IF ( MAX ( dim_date[fiscal_year] ) = fy, 1, 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: fc99f4cd-80b6-4ed3-8ba1-51f4402b4720
+
+	measure 'MDP NR Sort Key' = ```
+			MIN ( dim_date[fiscal_month] ) * 10000 + MIN ( dim_date[fiscal_year] )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 67953685-50d9-4c9e-a91a-a23e5367f820
+
+	measure 'MDP NR Mineral' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN CALCULATE ( [NoWs Received Total], dim_date[fiscal_year] = fy, fact_now_application[notice_of_work_type_description] = "Mineral" )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: be51892e-5c0a-4289-8e32-57ad673991d0
+
+	measure 'MDP NR Placer' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN CALCULATE ( [NoWs Received Total], dim_date[fiscal_year] = fy, fact_now_application[notice_of_work_type_description] = "Placer Operations" )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 020ea374-66cb-44ab-b27f-27dc7da6b53f
+
+	measure 'MDP NR Sand Gravel' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN CALCULATE ( [NoWs Received Total], dim_date[fiscal_year] = fy, fact_now_application[notice_of_work_type_description] = "Sand & Gravel" )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: e1ef354a-f373-4c86-ac8f-a9518cfc8afb
+
+	measure 'MDP NR Quarry' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN CALCULATE ( [NoWs Received Total], dim_date[fiscal_year] = fy, fact_now_application[notice_of_work_type_description] IN { "Quarry - Industrial Mineral", "Quarry - Construction Aggregate" } )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 86b75a13-8625-4119-96a1-a152c33c5040
+
+	measure 'MDP NR Coal' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN CALCULATE ( [NoWs Received Total], dim_date[fiscal_year] = fy, fact_now_application[notice_of_work_type_description] = "Coal" )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 628e84d9-d8c5-4d3d-a5c1-63f9b2fc5eaf
+
+	measure 'MDP NR Admin' = ```
+			CALCULATE ( COUNTROWS ( fact_now_application ), fact_now_application[is_administrative_amendment] = 1, fact_now_application[now_application_status_code] <> "PCO" )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: d2c250ac-8b1b-4e50-8baf-275abb4418e2
+
+	measure 'MDP NW As Of' = ```
+			"Data as of " & FORMAT ( TODAY (), "d mmm yyyy" )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: be4067a4-4183-4470-b120-30ffc9d3f58e
+
+	measure 'MDP NW Headline' = ```
+			VAR t = [NoWs Received FYTD]
+			VAR l = [NoWs Received Same Time Last FY]
+			VAR d = t - l
+			RETURN FORMAT ( t, "#,0" ) & " applications received so far this fiscal year, " & IF ( d = 0, "the same as", FORMAT ( ABS ( d ), "#,0" ) & IF ( d < 0, " fewer than", " more than" ) ) & " this time last year."
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: d935757a-907e-4154-829d-baf1707e1ea2
+
+	measure 'MDP NW FYTD Note' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN "1 April to today, FY " & RIGHT ( FORMAT ( fy, "0" ), 2 ) & "/" & RIGHT ( FORMAT ( fy + 1, "0" ), 2 )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 4c119e02-7dd6-4a94-9c3d-8feecbfb0bd9
+
+	measure 'MDP NW LY Note' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN "1 April to " & FORMAT ( EDATE ( TODAY (), -12 ), "d mmm" ) & ", FY " & RIGHT ( FORMAT ( fy - 1, "0" ), 2 ) & "/" & RIGHT ( FORMAT ( fy, "0" ), 2 )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: bb886586-b55a-49b2-b8d8-3185b611c2ef
+
+	measure 'MDP NW Delta Note' = ```
+			VAR d = [NoWs Received YoY Delta]
+			RETURN IF ( d < 0, "Fewer than this time last year", IF ( d > 0, "More than this time last year", "Same as this time last year" ) )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: f10187ab-8282-40c2-80bc-d359ec61f066
+
+	measure 'MDP NW LM Note' = ```
+			FORMAT ( EOMONTH ( TODAY (), -1 ), "mmmm yyyy" )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: e747d36f-227b-43df-9cb2-9b9bccdf5ee8
+
+	measure 'MDP NW This FY' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN CALCULATE ( [NoWs Received Total], dim_date[fiscal_year] = fy )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 32245277-51ae-43b2-9fd0-c6c937ac144e
+
+	measure 'MDP NW Last FY' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN CALCULATE ( [NoWs Received Total], dim_date[fiscal_year] = fy - 1, dim_date[full_date] <= EDATE ( TODAY (), -12 ) )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: e50cc4f7-d8be-490f-a9e9-e9dcf01b3a87
+
+	measure 'MDP NW Month Note' = ```
+			"This month so far: " & FORMAT ( COALESCE ( CALCULATE ( [NoWs Received Total], DATESBETWEEN ( dim_date[full_date], DATE ( YEAR ( TODAY () ), MONTH ( TODAY () ), 1 ), TODAY () ) ), 0 ), "#,0" ) & ". The month is not over yet."
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 682e4fff-f0f0-4a3f-93a3-55892fac60ca
+
+	measure 'MDP NW Year In Range' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			VAR y = MAX ( dim_date[fiscal_year] )
+			RETURN IF ( y >= fy - 5 && y <= fy, 1, 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 7e4ead99-9928-4ffc-9889-3ea2517169a0
+
+	measure 'MDP NR K Coal' = ```
+			COALESCE ( CALCULATE ( [NoWs Received FYTD], fact_now_application[notice_of_work_type_description] = "Coal" ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: d1870d78-f21c-4250-8f13-5e8552eb4606
+
+	measure 'MDP NR K Coal Note' = ```
+			FORMAT ( COALESCE ( CALCULATE ( [NoWs Received Same Time Last FY], fact_now_application[notice_of_work_type_description] = "Coal" ), 0 ), "#,0" ) & " at this point last year"
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 50f322f4-a248-4d16-9304-0d0d09c79d3f
+
+	measure 'MDP NR K Mineral' = ```
+			COALESCE ( CALCULATE ( [NoWs Received FYTD], fact_now_application[notice_of_work_type_description] = "Mineral" ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: f612fa46-774b-4437-ac85-194946fa3ddf
+
+	measure 'MDP NR K Mineral Note' = ```
+			FORMAT ( COALESCE ( CALCULATE ( [NoWs Received Same Time Last FY], fact_now_application[notice_of_work_type_description] = "Mineral" ), 0 ), "#,0" ) & " at this point last year"
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 32d75702-930c-402c-bd49-2aafff2d744a
+
+	measure 'MDP NR K Placer' = ```
+			COALESCE ( CALCULATE ( [NoWs Received FYTD], fact_now_application[notice_of_work_type_description] = "Placer Operations" ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 48c83f23-8e02-46be-802f-1e5e1604b5e0
+
+	measure 'MDP NR K Placer Note' = ```
+			FORMAT ( COALESCE ( CALCULATE ( [NoWs Received Same Time Last FY], fact_now_application[notice_of_work_type_description] = "Placer Operations" ), 0 ), "#,0" ) & " at this point last year"
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 12213d97-8a24-4e9e-a3f0-b9b9c44eb511
+
+	measure 'MDP NR K QAgg' = ```
+			COALESCE ( CALCULATE ( [NoWs Received FYTD], fact_now_application[notice_of_work_type_description] = "Quarry - Construction Aggregate" ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: f8a4113a-cc72-4657-979d-1bbeb233ce25
+
+	measure 'MDP NR K QAgg Note' = ```
+			FORMAT ( COALESCE ( CALCULATE ( [NoWs Received Same Time Last FY], fact_now_application[notice_of_work_type_description] = "Quarry - Construction Aggregate" ), 0 ), "#,0" ) & " at this point last year"
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: cd8b6eb1-5787-4235-a107-3b5379c98a89
+
+	measure 'MDP NR K QInd' = ```
+			COALESCE ( CALCULATE ( [NoWs Received FYTD], fact_now_application[notice_of_work_type_description] = "Quarry - Industrial Mineral" ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: a3073484-5a25-4be6-a396-b021f81b915a
+
+	measure 'MDP NR K QInd Note' = ```
+			FORMAT ( COALESCE ( CALCULATE ( [NoWs Received Same Time Last FY], fact_now_application[notice_of_work_type_description] = "Quarry - Industrial Mineral" ), 0 ), "#,0" ) & " at this point last year"
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 32db3b5f-b751-4750-9a50-163fac2d78f5
+
+	measure 'MDP NR K SG' = ```
+			COALESCE ( CALCULATE ( [NoWs Received FYTD], fact_now_application[notice_of_work_type_description] = "Sand & Gravel" ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 9a18fcae-2673-4521-b0a4-4e2f89a859ef
+
+	measure 'MDP NR K SG Note' = ```
+			FORMAT ( COALESCE ( CALCULATE ( [NoWs Received Same Time Last FY], fact_now_application[notice_of_work_type_description] = "Sand & Gravel" ), 0 ), "#,0" ) & " at this point last year"
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 5b3b4ba3-6ddb-4155-860d-c8341a78886d
+
+	measure 'MDP NR Open' = ```
+			CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 7665a522-c305-4790-a9cd-a5af5d7561ba
+
+	measure 'MDP NR Open Note' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN FORMAT ( COALESCE ( CALCULATE ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ), dim_date[fiscal_year] = fy ), 0 ), "#,0" ) & " came in this year"
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 53ca0b66-dcfd-449b-a61b-1425818c1654
+
+	measure 'MDP NR Open Rec' = ```
+			CALCULATE ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV" } ) )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: a620a98c-fb6f-4f69-ba24-e998906daa1d
+
+	measure 'MDP NR Open Rec Note' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN FORMAT ( COALESCE ( CALCULATE ( ( CALCULATE ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV" } ) ) ), dim_date[fiscal_year] = fy ), 0 ), "#,0" ) & " came in this year"
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 8d40316e-3ac8-4860-b189-b4eccead9348
+
+	measure 'MDP NR Open Ref' = ```
+			CALCULATE ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REF" } ) )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 63889530-8d5e-4cac-8da1-36af2bb7876d
+
+	measure 'MDP NR Open Ref Note' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN FORMAT ( COALESCE ( CALCULATE ( ( CALCULATE ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REF" } ) ) ), dim_date[fiscal_year] = fy ), 0 ), "#,0" ) & " came in this year"
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 478971e3-63c1-4f13-91e3-939c5da105ef
+
+	measure 'MDP NR Open RCO' = ```
+			CALCULATE ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "RCO" } ) )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 37cac91d-3944-407a-a63c-9f8d747afa7f
+
+	measure 'MDP NR Open RCO Note' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN FORMAT ( COALESCE ( CALCULATE ( ( CALCULATE ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "RCO" } ) ) ), dim_date[fiscal_year] = fy ), 0 ), "#,0" ) & " came in this year"
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 4db5ea7f-ea27-4ebc-8c84-6e4dd102b80c
+
+	measure 'MDP NR Open CDI' = ```
+			CALCULATE ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "CDI" } ) )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: c161c1df-a165-467f-a721-27710dd7e2c7
+
+	measure 'MDP NR Open CDI Note' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN FORMAT ( COALESCE ( CALCULATE ( ( CALCULATE ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "CDI" } ) ) ), dim_date[fiscal_year] = fy ), 0 ), "#,0" ) & " came in this year"
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: d8eb3235-d83d-4701-8eca-f5bd2e03618a
+
+	measure 'MDP NR Open GVD' = ```
+			CALCULATE ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "GVD" } ) )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 936df817-e8ac-4372-bc14-958901fbc82a
+
+	measure 'MDP NR Open GVD Note' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN FORMAT ( COALESCE ( CALCULATE ( ( CALCULATE ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "GVD" } ) ) ), dim_date[fiscal_year] = fy ), 0 ), "#,0" ) & " came in this year"
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: ec10cf05-10b5-4130-b2cc-56fdbb983b33
+
+	measure 'MDP NR WF Headline' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN FORMAT ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ), "#,0" ) & " files are open. " & FORMAT ( COALESCE ( CALCULATE ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ), dim_date[fiscal_year] < fy ), 0 ), "#,0" ) & " of them came in before this fiscal year."
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 3c9e3a31-d17c-44b0-8370-c7f28f93da94
+
+	measure 'MDP NR WF Older' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN "The last six fiscal years. " & FORMAT ( COALESCE ( CALCULATE ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ), dim_date[fiscal_year] < fy - 5 ), 0 ), "#,0" ) & " more open files came in before FY" & FORMAT ( fy - 5, "0" ) & "/" & RIGHT ( FORMAT ( fy - 4, "0" ), 2 ) & ". Hover a bar for the split by status."
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 8d31abfb-03f4-486c-a376-d3ba437e3687
+
+	measure 'MDP NR FL Headline' = ```
+			VAR p = CALCULATE ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ), FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1 ) > 0 ) )
+			VAR a = CALCULATE ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ), FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] IN { "INF", "SEC" } ) > 0 ) )
+			RETURN FORMAT ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ), "#,0" ) & " files are open. " & FORMAT ( COALESCE ( p, 0 ), "#,0" ) & " are paused for a delay, " & FORMAT ( COALESCE ( a, 0 ), "#,0" ) & " of them waiting on the applicant."
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 98f51acf-6aae-489e-8e4d-af572f8fc24e
+
+	measure 'MDP NR Received On' = ```
+			IF ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0, FORMAT ( MIN ( fact_now_application[submitted_date] ), "d mmm yyyy" ) )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 2db4e10e-3c3a-4baa-93cd-4818de6ced80
+
+	measure 'MDP NR Days Open' = ```
+			IF ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0, DATEDIFF ( MIN ( fact_now_application[submitted_date] ), TODAY (), DAY ) )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 1c131c14-2d00-4056-865c-86aa54a4d1f5
+
+	measure 'MDP NR Status Label' = ```
+			IF ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0, SWITCH ( SELECTEDVALUE ( fact_now_application[now_application_status_code] ), "REC", "Received", "PEV", "Received, pending check", "REF", "Out for referral", "RCO", "Referral complete", "CDI", "With the applicant", "GVD", "With government" ) )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 4aac129b-b73b-400f-a8e1-d483626543c6
+
+	measure 'MDP NR Region Name' = ```
+			SWITCH ( SELECTEDVALUE ( fact_now_tracking[mine_region] ), "NW", "Northwest", "NE", "Northeast", "SW", "Southwest", "SE", "Southeast", "SC", "South Central" )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 04a4f80a-0510-493e-a4a9-eef493d148b2
+
+	measure 'MDP NR Mine' = ```
+			SELECTEDVALUE ( fact_now_tracking[mine_name] )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 082dfb04-28d8-493e-96f8-c76772304e4f
+
+	measure 'MDP NR NoW' = ```
+			SELECTEDVALUE ( fact_now_tracking[now_number] )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 67a1b821-f3d7-4758-ae02-5254936bc5b9
+
+	measure 'MDP NR Stage Match' = ```
+			VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress", REMOVEFILTERS ( fact_now_stage[stage_name] ) )
+			VAR cs = IF ( ISBLANK ( o ), "None open", CALCULATE ( MAX ( fact_now_stage[stage_name] ), fact_now_stage[stage_status] = "In progress", fact_now_stage[stage_order] = o, REMOVEFILTERS ( fact_now_stage[stage_name] ) ) )
+			VAR sel = CALCULATETABLE ( VALUES ( fact_now_stage[stage_name] ), REMOVEFILTERS ( fact_now_tracking ), REMOVEFILTERS ( fact_now_application ), REMOVEFILTERS ( dim_date ) )
+			RETURN IF ( NOT ISFILTERED ( fact_now_stage[stage_name] ), 1, IF ( cs IN sel, 1, 0 ) )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 466b658a-9650-47c3-95f2-1a5fa5d9aeb4
+
+	measure 'MDP NR Cur Stage' = ```
+			VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress", REMOVEFILTERS ( fact_now_stage[stage_name] ) )
+			RETURN IF ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0, IF ( ISBLANK ( o ), "None open", CALCULATE ( MAX ( fact_now_stage[stage_name] ), fact_now_stage[stage_status] = "In progress", fact_now_stage[stage_order] = o, REMOVEFILTERS ( fact_now_stage[stage_name] ) ) ) )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 58a4e206-ec47-42e2-8d42-ebe62455518a
+
+	measure 'MDP NR Days In Stage' = ```
+			VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress", REMOVEFILTERS ( fact_now_stage[stage_name] ) )
+			RETURN IF ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && NOT ISBLANK ( o ), ROUND ( CALCULATE ( MAX ( fact_now_stage[days_in_stage_so_far] ), fact_now_stage[stage_status] = "In progress", fact_now_stage[stage_order] = o, REMOVEFILTERS ( fact_now_stage[stage_name] ) ), 0 ) )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: b8b1254a-723e-4ed0-afbc-4898288d7157
+
+	measure 'MDP NR Paused Days' = ```
+			IF ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0, ROUND ( SUM ( fact_now_tracking[total_delay_days] ) + COALESCE ( ( VAR ds = CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1 ) RETURN IF ( ISBLANK ( ds ), 0, MAX ( 0, DATEDIFF ( MAX ( ds, MIN ( fact_now_tracking[received_date] ) ), TODAY (), DAY ) ) ) ), 0 ), 0 ) )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: da8be2ca-4c94-430a-b423-47326a593b14
+
+	measure 'MDP NR Waiting On' = ```
+			IF ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0, CONCATENATEX ( CALCULATETABLE ( VALUES ( fact_now_delay[delay_type_code] ), fact_now_delay[is_open] = 1 ), SWITCH ( fact_now_delay[delay_type_code], "INF", "Applicant, missing info", "SEC", "Applicant, security", "OAB", "Other authorization", "NRT", "Nation, more time", fact_now_delay[delay_type_code] ), ", " ) )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 679e667b-6675-4a3b-a2ef-431156767fb9
+
+	measure 'MDP NR TS Before' = ```
+			IF ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0, MAX ( 0, DATEDIFF ( MIN ( fact_now_application[submitted_date] ), MIN ( fact_now_tracking[received_date] ), DAY ) ) )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 34822837-d737-4d67-a30b-70afcd5a8514
+
+	measure 'MDP NR TS Clock' = ```
+			IF ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0, ROUND ( MAX ( 0, SUM ( fact_now_tracking[net_days] ) - COALESCE ( ( VAR ds = CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1 ) RETURN IF ( ISBLANK ( ds ), 0, MAX ( 0, DATEDIFF ( MAX ( ds, MIN ( fact_now_tracking[received_date] ) ), TODAY (), DAY ) ) ) ), 0 ) - MAX ( 0, DATEDIFF ( MIN ( fact_now_application[submitted_date] ), MIN ( fact_now_tracking[received_date] ), DAY ) ) ), 0 ) )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 313199ee-ad76-4904-b138-267e3af8f62c
+
+	measure 'MDP NR TS Paused' = ```
+			( IF ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0, ROUND ( SUM ( fact_now_tracking[total_delay_days] ) + COALESCE ( ( VAR ds = CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1 ) RETURN IF ( ISBLANK ( ds ), 0, MAX ( 0, DATEDIFF ( MAX ( ds, MIN ( fact_now_tracking[received_date] ) ), TODAY (), DAY ) ) ) ), 0 ), 0 ) ) )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: f126150b-6129-4077-ab34-5e8fa0b12e0e
+
+	measure 'MDP NR TS Total' = ```
+			( IF ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0, MAX ( 0, DATEDIFF ( MIN ( fact_now_application[submitted_date] ), MIN ( fact_now_tracking[received_date] ), DAY ) ) ) ) + ( IF ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0, ROUND ( MAX ( 0, SUM ( fact_now_tracking[net_days] ) - COALESCE ( ( VAR ds = CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1 ) RETURN IF ( ISBLANK ( ds ), 0, MAX ( 0, DATEDIFF ( MAX ( ds, MIN ( fact_now_tracking[received_date] ) ), TODAY (), DAY ) ) ) ), 0 ) - MAX ( 0, DATEDIFF ( MIN ( fact_now_application[submitted_date] ), MIN ( fact_now_tracking[received_date] ), DAY ) ) ), 0 ) ) ) + ( ( IF ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0, ROUND ( SUM ( fact_now_tracking[total_delay_days] ) + COALESCE ( ( VAR ds = CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1 ) RETURN IF ( ISBLANK ( ds ), 0, MAX ( 0, DATEDIFF ( MAX ( ds, MIN ( fact_now_tracking[received_date] ) ), TODAY (), DAY ) ) ) ), 0 ), 0 ) ) ) )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: ae3ea33c-55c2-4684-bffa-69ae88519ff2
+
+	measure 'MDP NR TS In Scope' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN IF ( ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && MIN ( fact_now_application[submitted_date] ) >= DATE ( fy, 4, 1 ), 1, 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 4b1b6129-4c7d-40a2-93ec-5451a2408274
+
+	measure 'MDP NR WF P0' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN COALESCE ( COUNTROWS ( FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && CALCULATE ( MIN ( fact_now_application[submitted_date] ) ) >= DATE ( fy, 4, 1 ) && ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) = 0 ) ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 181ee419-885b-4f0b-a94e-035bf58c0ab6
+
+	measure 'MDP NR WF P0 Note' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			VAR t = FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && CALCULATE ( MIN ( fact_now_application[submitted_date] ) ) >= DATE ( fy, 4, 1 ) && ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) = 0 )
+			RETURN IF ( COUNTROWS ( t ) = 0, "None right now", "Median " & FORMAT ( MEDIANX ( t, ( VAR p = ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) RETURN SWITCH ( p, 0, DATEDIFF ( CALCULATE ( MIN ( fact_now_application[submitted_date] ) ), TODAY (), DAY ), 1, DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ), TODAY (), DAY ), 7, DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ), TODAY (), DAY ), CALCULATE ( MAX ( fact_now_stage[days_in_stage_so_far] ), fact_now_stage[stage_status] = "In progress", fact_now_stage[stage_order] = p - 1 ) ) ) ), "#,0" ) & " days" )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 6ead30cc-99c6-4887-9707-bbf6c78509bf
+
+	measure 'MDP NR WF P1' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN COALESCE ( COUNTROWS ( FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && CALCULATE ( MIN ( fact_now_application[submitted_date] ) ) >= DATE ( fy, 4, 1 ) && ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) = 1 ) ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 043c700f-27f7-47a1-ae0c-0735b895568c
+
+	measure 'MDP NR WF P1 Note' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			VAR t = FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && CALCULATE ( MIN ( fact_now_application[submitted_date] ) ) >= DATE ( fy, 4, 1 ) && ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) = 1 )
+			RETURN IF ( COUNTROWS ( t ) = 0, "None right now", "Median " & FORMAT ( MEDIANX ( t, ( VAR p = ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) RETURN SWITCH ( p, 0, DATEDIFF ( CALCULATE ( MIN ( fact_now_application[submitted_date] ) ), TODAY (), DAY ), 1, DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ), TODAY (), DAY ), 7, DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ), TODAY (), DAY ), CALCULATE ( MAX ( fact_now_stage[days_in_stage_so_far] ), fact_now_stage[stage_status] = "In progress", fact_now_stage[stage_order] = p - 1 ) ) ) ), "#,0" ) & " days" )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: d53c7835-2b2d-407d-b3b5-11431d0e6365
+
+	measure 'MDP NR WF P2' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN COALESCE ( COUNTROWS ( FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && CALCULATE ( MIN ( fact_now_application[submitted_date] ) ) >= DATE ( fy, 4, 1 ) && ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) = 2 ) ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 806ae848-a27b-47bb-a0fb-8bb08c23eb8b
+
+	measure 'MDP NR WF P2 Note' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			VAR t = FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && CALCULATE ( MIN ( fact_now_application[submitted_date] ) ) >= DATE ( fy, 4, 1 ) && ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) = 2 )
+			RETURN IF ( COUNTROWS ( t ) = 0, "None right now", "Median " & FORMAT ( MEDIANX ( t, ( VAR p = ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) RETURN SWITCH ( p, 0, DATEDIFF ( CALCULATE ( MIN ( fact_now_application[submitted_date] ) ), TODAY (), DAY ), 1, DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ), TODAY (), DAY ), 7, DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ), TODAY (), DAY ), CALCULATE ( MAX ( fact_now_stage[days_in_stage_so_far] ), fact_now_stage[stage_status] = "In progress", fact_now_stage[stage_order] = p - 1 ) ) ) ), "#,0" ) & " days" )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 50eb1dda-ba4c-41c6-bd1c-d1347fa57fba
+
+	measure 'MDP NR WF P3' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN COALESCE ( COUNTROWS ( FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && CALCULATE ( MIN ( fact_now_application[submitted_date] ) ) >= DATE ( fy, 4, 1 ) && ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) = 3 ) ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: d88f5da9-aeac-4964-a04b-40e8480b1408
+
+	measure 'MDP NR WF P3 Note' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			VAR t = FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && CALCULATE ( MIN ( fact_now_application[submitted_date] ) ) >= DATE ( fy, 4, 1 ) && ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) = 3 )
+			RETURN IF ( COUNTROWS ( t ) = 0, "None right now", "Median " & FORMAT ( MEDIANX ( t, ( VAR p = ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) RETURN SWITCH ( p, 0, DATEDIFF ( CALCULATE ( MIN ( fact_now_application[submitted_date] ) ), TODAY (), DAY ), 1, DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ), TODAY (), DAY ), 7, DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ), TODAY (), DAY ), CALCULATE ( MAX ( fact_now_stage[days_in_stage_so_far] ), fact_now_stage[stage_status] = "In progress", fact_now_stage[stage_order] = p - 1 ) ) ) ), "#,0" ) & " days" )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: fb8117ff-8274-4aee-8677-8a96ae809766
+
+	measure 'MDP NR WF P4' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN COALESCE ( COUNTROWS ( FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && CALCULATE ( MIN ( fact_now_application[submitted_date] ) ) >= DATE ( fy, 4, 1 ) && ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) = 4 ) ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 2cf7df26-172a-447b-8486-4ac8329578e6
+
+	measure 'MDP NR WF P4 Note' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			VAR t = FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && CALCULATE ( MIN ( fact_now_application[submitted_date] ) ) >= DATE ( fy, 4, 1 ) && ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) = 4 )
+			RETURN IF ( COUNTROWS ( t ) = 0, "None right now", "Median " & FORMAT ( MEDIANX ( t, ( VAR p = ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) RETURN SWITCH ( p, 0, DATEDIFF ( CALCULATE ( MIN ( fact_now_application[submitted_date] ) ), TODAY (), DAY ), 1, DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ), TODAY (), DAY ), 7, DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ), TODAY (), DAY ), CALCULATE ( MAX ( fact_now_stage[days_in_stage_so_far] ), fact_now_stage[stage_status] = "In progress", fact_now_stage[stage_order] = p - 1 ) ) ) ), "#,0" ) & " days" )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: d4801a5d-f35c-4619-a67c-312cd08d7dd5
+
+	measure 'MDP NR WF P5' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN COALESCE ( COUNTROWS ( FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && CALCULATE ( MIN ( fact_now_application[submitted_date] ) ) >= DATE ( fy, 4, 1 ) && ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) = 5 ) ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 2c7da8f7-a462-4e31-9317-8b6dd54eb8c1
+
+	measure 'MDP NR WF P5 Note' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			VAR t = FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && CALCULATE ( MIN ( fact_now_application[submitted_date] ) ) >= DATE ( fy, 4, 1 ) && ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) = 5 )
+			RETURN IF ( COUNTROWS ( t ) = 0, "None right now", "Median " & FORMAT ( MEDIANX ( t, ( VAR p = ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) RETURN SWITCH ( p, 0, DATEDIFF ( CALCULATE ( MIN ( fact_now_application[submitted_date] ) ), TODAY (), DAY ), 1, DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ), TODAY (), DAY ), 7, DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ), TODAY (), DAY ), CALCULATE ( MAX ( fact_now_stage[days_in_stage_so_far] ), fact_now_stage[stage_status] = "In progress", fact_now_stage[stage_order] = p - 1 ) ) ) ), "#,0" ) & " days" )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: ce745507-d2d2-4946-b99e-ebfe2767bd8d
+
+	measure 'MDP NR WF P6' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN COALESCE ( COUNTROWS ( FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && CALCULATE ( MIN ( fact_now_application[submitted_date] ) ) >= DATE ( fy, 4, 1 ) && ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) = 6 ) ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 567b7c27-bd6f-4eaf-aa6b-d09cda853c92
+
+	measure 'MDP NR WF P6 Note' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			VAR t = FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && CALCULATE ( MIN ( fact_now_application[submitted_date] ) ) >= DATE ( fy, 4, 1 ) && ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) = 6 )
+			RETURN IF ( COUNTROWS ( t ) = 0, "None right now", "Median " & FORMAT ( MEDIANX ( t, ( VAR p = ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) RETURN SWITCH ( p, 0, DATEDIFF ( CALCULATE ( MIN ( fact_now_application[submitted_date] ) ), TODAY (), DAY ), 1, DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ), TODAY (), DAY ), 7, DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ), TODAY (), DAY ), CALCULATE ( MAX ( fact_now_stage[days_in_stage_so_far] ), fact_now_stage[stage_status] = "In progress", fact_now_stage[stage_order] = p - 1 ) ) ) ), "#,0" ) & " days" )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 2f6a5c32-4e40-400e-9769-8f4e8da603a8
+
+	measure 'MDP NR WF P7' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN COALESCE ( COUNTROWS ( FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && CALCULATE ( MIN ( fact_now_application[submitted_date] ) ) >= DATE ( fy, 4, 1 ) && ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) = 7 ) ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 3474981a-7d08-4726-a70a-0b38e5f2b8aa
+
+	measure 'MDP NR WF P7 Note' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			VAR t = FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && CALCULATE ( MIN ( fact_now_application[submitted_date] ) ) >= DATE ( fy, 4, 1 ) && ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) = 7 )
+			RETURN IF ( COUNTROWS ( t ) = 0, "None right now", "Median " & FORMAT ( MEDIANX ( t, ( VAR p = ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) RETURN SWITCH ( p, 0, DATEDIFF ( CALCULATE ( MIN ( fact_now_application[submitted_date] ) ), TODAY (), DAY ), 1, DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ), TODAY (), DAY ), 7, DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ), TODAY (), DAY ), CALCULATE ( MAX ( fact_now_stage[days_in_stage_so_far] ), fact_now_stage[stage_status] = "In progress", fact_now_stage[stage_order] = p - 1 ) ) ) ), "#,0" ) & " days" )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 5da1cfe1-135e-4768-b4ae-62dbba80a49a
+
+	measure 'MDP NR WF Stage Days' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN MAXX ( FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && CALCULATE ( MIN ( fact_now_application[submitted_date] ) ) >= DATE ( fy, 4, 1 ) && ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) >= 2 && ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) <= 6 ), ROUND ( ( VAR p = ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) RETURN SWITCH ( p, 0, DATEDIFF ( CALCULATE ( MIN ( fact_now_application[submitted_date] ) ), TODAY (), DAY ), 1, DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ), TODAY (), DAY ), 7, DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ), TODAY (), DAY ), CALCULATE ( MAX ( fact_now_stage[days_in_stage_so_far] ), fact_now_stage[stage_status] = "In progress", fact_now_stage[stage_order] = p - 1 ) ) ), 0 ) )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 6d0e5f39-1e90-4d89-b32c-2b7fdd8b0a9c
+
+	measure 'MDP NR WF INF Days' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN MAXX ( FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && CALCULATE ( MIN ( fact_now_application[submitted_date] ) ) >= DATE ( fy, 4, 1 ) && ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) = 1 ), ( VAR p = ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) RETURN SWITCH ( p, 0, DATEDIFF ( CALCULATE ( MIN ( fact_now_application[submitted_date] ) ), TODAY (), DAY ), 1, DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ), TODAY (), DAY ), 7, DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ), TODAY (), DAY ), CALCULATE ( MAX ( fact_now_stage[days_in_stage_so_far] ), fact_now_stage[stage_status] = "In progress", fact_now_stage[stage_order] = p - 1 ) ) ) )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: c8144db2-59ef-4394-a0a2-c09dd8ef6628
+
+	measure 'MDP NR WF Headline2' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			VAR n = COUNTROWS ( FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && CALCULATE ( MIN ( fact_now_application[submitted_date] ) ) >= DATE ( fy, 4, 1 ) ) )
+			VAR a = COUNTROWS ( FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && CALCULATE ( MIN ( fact_now_application[submitted_date] ) ) >= DATE ( fy, 4, 1 ) && ( VAR sec = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) VAR inf = CALCULATE ( COUNTROWS ( fact_now_delay ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "INF" ) VAR o = CALCULATE ( MAX ( fact_now_stage[stage_order] ), fact_now_stage[stage_status] = "In progress" ) RETURN SWITCH ( TRUE (), sec > 0, 7, inf > 0, 1, NOT ISBLANK ( o ), 1 + o, 0 ) ) IN { 1, 7 } ) )
+			RETURN FORMAT ( COALESCE ( n, 0 ), "#,0" ) & " files from this year are still open. " & FORMAT ( COALESCE ( a, 0 ), "#,0" ) & " of them are paused, waiting on the applicant."
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 329a67c7-8580-46de-9032-a9bb3ec24a43
+
+	measure 'MDP NR DC Sec' = ```
+			COALESCE ( COUNTROWS ( FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && NOT ISBLANK ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) ) ) ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 583c9162-888e-436d-a3f3-41bae92fe10a
+
+	measure 'MDP NR DC Sec Note' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN FORMAT ( COALESCE ( COUNTROWS ( FILTER ( FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && NOT ISBLANK ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) ) ), CALCULATE ( MIN ( fact_now_application[submitted_date] ) ) >= DATE ( fy, 4, 1 ) ) ), 0 ), "#,0" ) & " came in this year"
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: c8f35215-cbc5-4cf3-94c3-13426290bbfb
+
+	measure 'MDP NR DC Sec Med' = ```
+			FORMAT ( MEDIANX ( FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && NOT ISBLANK ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) ) ), DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ), TODAY (), DAY ) ), "#,0" ) & " days"
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: eb183523-3469-457c-8d2a-a9a5ef512c10
+
+	measure 'MDP NR DC Sec Max Note' = ```
+			VAR t = ADDCOLUMNS ( FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && NOT ISBLANK ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) ) ), "@d", DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ), TODAY (), DAY ), "@m", CALCULATE ( MAX ( fact_now_tracking[mine_name] ) ) )
+			VAR tp = TOPN ( 1, t, [@d], DESC )
+			RETURN "Longest " & FORMAT ( MAXX ( tp, [@d] ), "#,0" ) & " days, " & MAXX ( tp, [@m] )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: ed1f28c6-1beb-4bca-9efb-b62147dc1b9e
+
+	measure 'MDP NR DC Sec Days' = ```
+			MAXX ( FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && NOT ISBLANK ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) ) ), DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ), TODAY (), DAY ) )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: e7e3013f-b582-4979-8b09-ad015de02821
+
+	measure 'MDP NR DC O AIA' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN COALESCE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ), fact_now_application[submitted_date] >= DATE ( fy, 4, 1 ), fact_now_application[now_application_status_code] = "AIA" ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 98d3b3f9-394f-4888-995c-c94d2296bf2c
+
+	measure 'MDP NR DC O REJ' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN COALESCE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ), fact_now_application[submitted_date] >= DATE ( fy, 4, 1 ), fact_now_application[now_application_status_code] = "REJ" ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 5fde5dc3-ced8-4334-9592-14cd6c74e6ec
+
+	measure 'MDP NR DC O WDN' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN COALESCE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ), fact_now_application[submitted_date] >= DATE ( fy, 4, 1 ), fact_now_application[now_application_status_code] = "WDN" ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 8ff1c1f1-65e1-4f80-90f9-92ca8a5ae45f
+
+	measure 'MDP NR DC O NPR' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN COALESCE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ), fact_now_application[submitted_date] >= DATE ( fy, 4, 1 ), fact_now_application[now_application_status_code] = "NPR" ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 916c4d6b-2db4-4ca8-bc38-6a4e10c56feb
+
+	measure 'MDP NR DC O Open' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN COALESCE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ), fact_now_application[submitted_date] >= DATE ( fy, 4, 1 ), fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 2a1649da-9f06-4fca-8fdb-101abe5bf4a8
+
+	measure 'MDP NR DC Approved Note' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN "of " & FORMAT ( COALESCE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ), fact_now_application[submitted_date] >= DATE ( fy, 4, 1 ) ), 0 ), "#,0" ) & " received since 1 April"
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 1c6d668a-86a0-41c9-a9d5-1dadd334a42e
+
+	measure 'MDP NR DC Closed' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN COALESCE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ), fact_now_application[submitted_date] >= DATE ( fy, 4, 1 ), fact_now_application[now_application_status_code] IN { "REJ", "WDN", "NPR" } ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 47a1adfd-e850-42b0-b1b3-a0578e0c4b38
+
+	measure 'MDP NR DC Closed Note' = ```
+			FORMAT ( ( VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN COALESCE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ), fact_now_application[submitted_date] >= DATE ( fy, 4, 1 ), fact_now_application[now_application_status_code] = "REJ" ), 0 ) ), "0" ) & " rejected, " & FORMAT ( ( VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN COALESCE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ), fact_now_application[submitted_date] >= DATE ( fy, 4, 1 ), fact_now_application[now_application_status_code] = "WDN" ), 0 ) ), "0" ) & " withdrawn, " & FORMAT ( ( VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN COALESCE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ), fact_now_application[submitted_date] >= DATE ( fy, 4, 1 ), fact_now_application[now_application_status_code] = "NPR" ), 0 ) ), "0" ) & " no permit needed"
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 5dce245e-7b32-4900-9018-da097c72a2c8
+
+	measure 'MDP NR DC Headline' = ```
+			FORMAT ( COALESCE ( COUNTROWS ( FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && NOT ISBLANK ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) ) ) ), 0 ), "#,0" ) & " files are decided but waiting on the applicant’s security. The median wait so far is " & FORMAT ( MEDIANX ( FILTER ( VALUES ( fact_now_tracking[now_application_id] ), CALCULATE ( CALCULATE ( COUNTROWS ( fact_now_application ), KEEPFILTERS ( fact_now_application[now_application_status_code] IN { "REC", "PEV", "REF", "RCO", "CDI", "GVD" } ), KEEPFILTERS ( fact_now_application[is_administrative_amendment] <> 1 ) ) ) > 0 && NOT ISBLANK ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ) ) ), DATEDIFF ( CALCULATE ( MIN ( fact_now_delay[start_date] ), fact_now_delay[is_open] = 1, fact_now_delay[delay_type_code] = "SEC" ), TODAY (), DAY ) ), "#,0" ) & " days."
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 22db13d8-ce47-4a6e-b82a-a125713e98fa
+
+	measure 'MDP NR AP N FY' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN COALESCE ( CALCULATE ( COUNTROWS ( fact_now_tracking ), fact_now_tracking[security_received_date] >= DATE ( fy, 4, 1 ), fact_now_tracking[security_received_date] <= TODAY () ), 0 )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: c53c78d7-b8f0-4e86-84c8-d2475c637ba8
+
+	measure 'MDP NR AP $ FY' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN COALESCE ( CALCULATE ( SUM ( fact_now_tracking[liability_adjustment] ), fact_now_tracking[security_received_date] >= DATE ( fy, 4, 1 ), fact_now_tracking[security_received_date] <= TODAY () ), 0 )
+			```
+		formatString: \$#,0
+		displayFolder: MDP v2\Received
+		lineageTag: d0d3dede-e4e1-49e5-b167-5660e2d6f9bf
+
+	measure 'MDP NR AP $ FY Text' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			VAR x = COALESCE ( CALCULATE ( SUM ( fact_now_tracking[liability_adjustment] ), fact_now_tracking[security_received_date] >= DATE ( fy, 4, 1 ), fact_now_tracking[security_received_date] <= TODAY () ), 0 )
+			RETURN IF ( x >= 1000000, FORMAT ( x / 1000000, "$#,0.0" ) & "M", FORMAT ( x, "$#,0" ) )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 9c6dc94d-6e6e-4876-816e-20ed036d54c3
+
+	measure 'MDP NR AP $ FY Note' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			VAR m = MEDIANX ( CALCULATETABLE ( fact_now_tracking, fact_now_tracking[security_received_date] >= DATE ( fy, 4, 1 ), fact_now_tracking[security_received_date] <= TODAY () ), fact_now_tracking[liability_adjustment] )
+			RETURN "Median " & IF ( m >= 1000000, FORMAT ( m / 1000000, "$#,0.0" ) & "M", FORMAT ( m, "$#,0" ) ) & " per file"
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 46d2aa71-089f-4f59-8a40-1c5c9482b049
+
+	measure 'MDP NR AP $ Held' = ```
+			CALCULATE ( SUM ( fact_now_tracking[liability_adjustment] ), NOT ISBLANK ( fact_now_tracking[security_received_date] ) )
+			```
+		formatString: \$#,0
+		displayFolder: MDP v2\Received
+		lineageTag: 53625cd8-3061-4441-9057-53cd94ecd2f9
+
+	measure 'MDP NR AP N Held' = ```
+			CALCULATE ( COUNTROWS ( fact_now_tracking ), NOT ISBLANK ( fact_now_tracking[security_received_date] ) )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: 150fc35a-dd1a-48c7-b777-be6f9b358ed7
+
+	measure 'MDP NR AP $ Held Text' = ```
+			VAR x = COALESCE ( CALCULATE ( SUM ( fact_now_tracking[liability_adjustment] ), NOT ISBLANK ( fact_now_tracking[security_received_date] ) ), 0 )
+			RETURN IF ( x >= 1000000, FORMAT ( x / 1000000, "$#,0.0" ) & "M", FORMAT ( x, "$#,0" ) )
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 2b07fd1f-1cf4-4ee7-955a-4e99f4222fe5
+
+	measure 'MDP NR AP Held Note' = ```
+			"Across " & FORMAT ( CALCULATE ( COUNTROWS ( fact_now_tracking ), NOT ISBLANK ( fact_now_tracking[security_received_date] ) ), "#,0" ) & " files with security posted"
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 2815d732-5c6f-4949-a3d2-cbe403d042a0
+
+	measure 'MDP NR AP $ Month' = ```
+			CALCULATE ( SUM ( fact_now_tracking[liability_adjustment] ), TREATAS ( VALUES ( dim_date[full_date] ), fact_now_tracking[security_received_date] ), REMOVEFILTERS ( dim_date ) )
+			```
+		formatString: \$#,0
+		displayFolder: MDP v2\Received
+		lineageTag: c6fb5052-2c3e-432f-b81e-c1e0c870dce8
+
+	measure 'MDP NR AP N Month' = ```
+			CALCULATE ( COUNTROWS ( fact_now_tracking ), TREATAS ( VALUES ( dim_date[full_date] ), fact_now_tracking[security_received_date] ), REMOVEFILTERS ( dim_date ) )
+			```
+		formatString: #,0
+		displayFolder: MDP v2\Received
+		lineageTag: d41b0734-0fed-4407-aace-7a8ca1093f82
+
+	measure 'MDP NR AP Headline' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			VAR n = COALESCE ( CALCULATE ( COUNTROWS ( fact_now_tracking ), fact_now_tracking[security_received_date] >= DATE ( fy, 4, 1 ), fact_now_tracking[security_received_date] <= TODAY () ), 0 )
+			VAR x = COALESCE ( CALCULATE ( SUM ( fact_now_tracking[liability_adjustment] ), fact_now_tracking[security_received_date] >= DATE ( fy, 4, 1 ), fact_now_tracking[security_received_date] <= TODAY () ), 0 )
+			RETURN FORMAT ( n, "#,0" ) & " files have posted security since 1 April, worth " & IF ( x >= 1000000, FORMAT ( x / 1000000, "$#,0.0" ) & "M", FORMAT ( x, "$#,0" ) ) & " in total."
+			```
+		displayFolder: MDP v2\Received
+		lineageTag: 90b4d938-213a-4604-853c-bc1fc047ffef
+
+	column now_application_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 2bfb86b5-03f1-46f0-96e1-1e3e255fa581
+		sourceLineageTag: now_application_id
+		summarizeBy: none
+		sourceColumn: now_application_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column submitted_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0d50db78-d8a6-415f-8bc2-1c20645fc3d5
+		sourceLineageTag: submitted_date
+		summarizeBy: none
+		sourceColumn: submitted_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column submitted_date_key
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 33b709e8-8ab5-4579-8b64-6db5aab31e9d
+		sourceLineageTag: submitted_date_key
+		summarizeBy: none
+		sourceColumn: submitted_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column type_of_application
+		dataType: string
+		lineageTag: 6decf76b-1061-4ba1-87bb-c95b8a2a34e5
+		sourceLineageTag: type_of_application
+		summarizeBy: none
+		sourceColumn: type_of_application
+
+		annotation SummarizationSetBy = Automatic
+
+	column now_application_status_code
+		dataType: string
+		lineageTag: c1b187b3-5063-4a23-81fa-1d7d865795b7
+		sourceLineageTag: now_application_status_code
+		summarizeBy: none
+		sourceColumn: now_application_status_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column notice_of_work_type_code
+		dataType: string
+		lineageTag: f337216e-671a-45c9-a397-f6dca6921526
+		sourceLineageTag: notice_of_work_type_code
+		summarizeBy: none
+		sourceColumn: notice_of_work_type_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column notice_of_work_type_description
+		dataType: string
+		lineageTag: edbe4697-1db0-4e6e-8427-deba4cd843f3
+		sourceLineageTag: notice_of_work_type_description
+		summarizeBy: none
+		sourceColumn: notice_of_work_type_description
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_administrative_amendment
+		dataType: int64
+		formatString: 0
+		lineageTag: 3d134f9a-b93a-4125-aaf1-cdd22f7eaf93
+		sourceLineageTag: is_administrative_amendment
+		summarizeBy: none
+		sourceColumn: is_administrative_amendment
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_now_application = entity
+		mode: directLake
+		source
+			entityName: fact_now_application
+			schemaName: gold
+			expressionSource: 'DirectLake - lh_gold'
+

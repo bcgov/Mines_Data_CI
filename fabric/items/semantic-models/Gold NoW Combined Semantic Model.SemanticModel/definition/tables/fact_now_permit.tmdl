@@ -1,0 +1,256 @@
+table fact_now_permit
+	lineageTag: 2b94ca64-973e-4095-97f1-5143d8ff1e90
+	sourceLineageTag: [gold].[fact_now_permit]
+
+	/// Matches Metabase: distinct permit_id, approved (AIA), OGP+AMD, no admin amendments, 1 Apr current FY to today.
+	measure 'NoWs Issued FYTD' = VAR d = TODAY() VAR s = IF(MONTH(d)>=4, YEAR(d), YEAR(d)-1) RETURN CALCULATE(DISTINCTCOUNT(fact_now_permit[permit_id]), fact_now_permit[issue_date] >= DATE(s,4,1), fact_now_permit[issue_date] < d+1, fact_now_permit[is_approved_aia]=1, fact_now_permit[is_administrative_amendment]=0, fact_now_permit[permit_amendment_type_code] IN {"OGP","AMD"})
+		formatString: #,##0
+		displayFolder: Permits Issued KPIs
+		lineageTag: 6453ebde-2518-4b50-9ac7-3e169454cfa3
+
+	measure 'NoWs Issued Same Time Last FY' = VAR d = TODAY() VAR s = IF(MONTH(d)>=4, YEAR(d), YEAR(d)-1) RETURN CALCULATE(DISTINCTCOUNT(fact_now_permit[permit_id]), fact_now_permit[issue_date] >= DATE(s-1,4,1), fact_now_permit[issue_date] < EDATE(d,-12), fact_now_permit[is_approved_aia]=1, fact_now_permit[is_administrative_amendment]=0, fact_now_permit[permit_amendment_type_code] IN {"OGP","AMD"})
+		formatString: #,##0
+		displayFolder: Permits Issued KPIs
+		lineageTag: 1863dda9-ca1d-49c9-a15a-aaaf2683f4f9
+
+	measure 'NoWs Issued Last Month' = VAR m = DATE(YEAR(TODAY()), MONTH(TODAY()), 1) RETURN CALCULATE(DISTINCTCOUNT(fact_now_permit[permit_id]), fact_now_permit[issue_date] >= EDATE(m,-1), fact_now_permit[issue_date] < m, fact_now_permit[is_approved_aia]=1, fact_now_permit[is_administrative_amendment]=0, fact_now_permit[permit_amendment_type_code] IN {"OGP","AMD"})
+		formatString: #,##0
+		displayFolder: Permits Issued KPIs
+		lineageTag: feeceaf0-cca4-4632-8bff-19043a076285
+
+	/// FYTD minus same time last FY.
+	measure 'NoWs YoY Delta' = [NoWs Issued FYTD] - [NoWs Issued Same Time Last FY]
+		formatString: +#,0;-#,0;0
+		displayFolder: Permits Issued KPIs
+		lineageTag: ada82c70-c929-42cf-8679-ee0486840f16
+
+	/// Matches Metabase 'New Permit': distinct permit_id, approved (AIA), OGP, no admin amendments.
+	measure 'NoWs New Permits' = CALCULATE(DISTINCTCOUNT(fact_now_permit[permit_id]), fact_now_permit[is_approved_aia]=1, fact_now_permit[is_administrative_amendment]=0, fact_now_permit[permit_amendment_type_code]="OGP")
+		formatString: #,##0
+		displayFolder: Permits Issued Trend
+		lineageTag: 43c7e063-85cb-45e7-85fe-f7ce38b82716
+
+	/// Matches Metabase 'Amendments': distinct permit_id, approved (AIA), AMD, no admin amendments.
+	measure 'NoWs Amendments' = CALCULATE(DISTINCTCOUNT(fact_now_permit[permit_id]), fact_now_permit[is_approved_aia]=1, fact_now_permit[is_administrative_amendment]=0, fact_now_permit[permit_amendment_type_code]="AMD")
+		formatString: #,##0
+		displayFolder: Permits Issued Trend
+		lineageTag: 4a50c0ae-8d62-4c98-8be7-6366efedf9ca
+
+	/// Approved administrative amendments (reason-code present). Third series in the per-fiscal-year by-type bar.
+	measure 'NoWs Administrative Amendments' = CALCULATE ( DISTINCTCOUNT ( fact_now_permit[permit_id] ), fact_now_permit[is_approved_aia] = 1, fact_now_permit[is_administrative_amendment] = 1 )
+		formatString: #,##0
+		displayFolder: Permits Issued Trend
+		lineageTag: e4d65f3d-742d-4d4f-a6ff-2558e3fcdb4b
+
+	/// KPI card label for FYTD (current FY).
+	measure 'Lbl NoW FYTD' = VAR d = TODAY() VAR s = IF(MONTH(d)>=4, YEAR(d), YEAR(d)-1) RETURN "Number of NoWs Issued FYTD " & RIGHT(FORMAT(s,"0000"),2) & "/" & RIGHT(FORMAT(s+1,"0000"),2)
+		displayFolder: Permits Issued Card Labels
+		lineageTag: 9db67784-ef7c-4d58-955d-a6dfd90c742f
+
+	/// KPI card label for same time last FY.
+	measure 'Lbl NoW Same Last FY' = VAR d = TODAY() VAR s = IF(MONTH(d)>=4, YEAR(d), YEAR(d)-1) RETURN "Number of NoWs Issued same time last FY " & RIGHT(FORMAT(s-1,"0000"),2) & "/" & RIGHT(FORMAT(s,"0000"),2)
+		displayFolder: Permits Issued Card Labels
+		lineageTag: b7f5b215-98b5-4ada-9191-e962a419ae5c
+
+	/// KPI card label for last calendar month.
+	measure 'Lbl NoW Last Month' = VAR d = TODAY() VAR lm = EOMONTH(d,-1) VAR s = IF(MONTH(lm)>=4, YEAR(lm), YEAR(lm)-1) RETURN "Number of NoWs Issued Last Month " & FORMAT(lm,"MMMM") & " FY " & RIGHT(FORMAT(s,"0000"),2) & "/" & RIGHT(FORMAT(s+1,"0000"),2)
+		displayFolder: Permits Issued Card Labels
+		lineageTag: ff2dce0c-7100-465c-97b6-c49f9fe33484
+
+	/// Dynamic data-freshness label = latest issue_date in the gold data.
+	measure 'NoW Data As Of Label' = "Data current through " & FORMAT(CALCULATE(MAX(fact_now_permit[issue_date]), fact_now_permit[issue_date] <= TODAY()), "d MMM yyyy")
+		displayFolder: Permits Issued Card Labels
+		lineageTag: 67b545c6-05bc-4903-bd0f-87f838bc61fe
+
+	measure 'MDP NI As Of' = ```
+			"Data as of " & FORMAT ( TODAY (), "d mmm yyyy" )
+			```
+		displayFolder: MDP v2\Issued
+		lineageTag: 87414b88-6afe-4aaa-b186-a7483443300c
+
+	measure 'MDP NI Headline' = ```
+			VAR t = [NoWs Issued FYTD]
+			VAR l = [NoWs Issued Same Time Last FY]
+			VAR d = t - l
+			RETURN FORMAT ( t, "#,0" ) & " permits issued so far this fiscal year, " & IF ( d = 0, "the same as", FORMAT ( ABS ( d ), "#,0" ) & IF ( d < 0, " fewer than", " more than" ) ) & " this time last year."
+			```
+		displayFolder: MDP v2\Issued
+		lineageTag: 2d4f50bd-4b0e-4033-bec1-f7b2f58af8e1
+
+	measure 'MDP NI FYTD Note' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN "1 April to today, FY " & RIGHT ( FORMAT ( fy, "0" ), 2 ) & "/" & RIGHT ( FORMAT ( fy + 1, "0" ), 2 )
+			```
+		displayFolder: MDP v2\Issued
+		lineageTag: 9b298de1-d5b1-40ee-9e3b-e92b3f9c8d2d
+
+	measure 'MDP NI LY Note' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN "1 April to " & FORMAT ( EDATE ( TODAY (), -12 ), "d mmm" ) & ", FY " & RIGHT ( FORMAT ( fy - 1, "0" ), 2 ) & "/" & RIGHT ( FORMAT ( fy, "0" ), 2 )
+			```
+		displayFolder: MDP v2\Issued
+		lineageTag: 1a330225-abf9-4038-9fc5-9cd38f91456b
+
+	measure 'MDP NI Delta Note' = ```
+			VAR d = [NoWs YoY Delta]
+			RETURN IF ( d < 0, "Fewer than this time last year", IF ( d > 0, "More than this time last year", "Same as this time last year" ) )
+			```
+		displayFolder: MDP v2\Issued
+		lineageTag: 26f92880-be07-4332-a769-a24ebbac45a5
+
+	measure 'MDP NI LM Note' = ```
+			FORMAT ( EOMONTH ( TODAY (), -1 ), "mmmm yyyy" )
+			```
+		displayFolder: MDP v2\Issued
+		lineageTag: 07d1849f-7d79-421d-959a-616d204e99b9
+
+	measure 'MDP NI This FY' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN CALCULATE ( [NoWs New Permits] + [NoWs Amendments], dim_date[fiscal_year] = fy )
+			```
+		displayFolder: MDP v2\Issued
+		lineageTag: 4e06679c-fc13-49c1-bbe5-246290094f62
+
+	measure 'MDP NI Last FY' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			RETURN CALCULATE ( [NoWs New Permits] + [NoWs Amendments], dim_date[fiscal_year] = fy - 1, dim_date[full_date] <= EDATE ( TODAY (), -12 ) )
+			```
+		displayFolder: MDP v2\Issued
+		lineageTag: cd9a6bbd-def6-4106-a579-f8dd4abb7bd2
+
+	measure 'MDP NI Month Note' = ```
+			"This month so far: " & FORMAT ( COALESCE ( CALCULATE ( [NoWs New Permits] + [NoWs Amendments], DATESBETWEEN ( dim_date[full_date], DATE ( YEAR ( TODAY () ), MONTH ( TODAY () ), 1 ), TODAY () ) ), 0 ), "#,0" ) & ". The month is not over yet."
+			```
+		displayFolder: MDP v2\Issued
+		lineageTag: fda4fa3e-2ba1-4fd1-9be6-5927f4e98cad
+
+	measure 'MDP NI Year In Range' = ```
+			VAR fy = IF ( MONTH ( TODAY () ) >= 4, YEAR ( TODAY () ), YEAR ( TODAY () ) - 1 )
+			VAR y = MAX ( dim_date[fiscal_year] )
+			RETURN IF ( y >= fy - 5 && y <= fy, 1, 0 )
+			```
+		displayFolder: MDP v2\Issued
+		lineageTag: c02709c6-7ada-4adb-9189-3dcb04fae973
+
+	column permit_amendment_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 6019a42b-9abf-40ab-ab41-983b31e72b73
+		sourceLineageTag: permit_amendment_id
+		summarizeBy: sum
+		sourceColumn: permit_amendment_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column permit_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 373babc3-25ba-45fe-9d5f-9c7b687d9e95
+		sourceLineageTag: permit_id
+		summarizeBy: sum
+		sourceColumn: permit_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column permit_amendment_type_code
+		dataType: string
+		lineageTag: 7e8382e1-7c67-4d10-9979-3e982329baef
+		sourceLineageTag: permit_amendment_type_code
+		summarizeBy: none
+		sourceColumn: permit_amendment_type_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column permit_amendment_status_code
+		dataType: string
+		lineageTag: 7990fbef-8da5-49a8-b469-33a1afe387a5
+		sourceLineageTag: permit_amendment_status_code
+		summarizeBy: none
+		sourceColumn: permit_amendment_status_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column now_application_guid
+		dataType: string
+		lineageTag: 573a9005-73be-4b42-8024-8f7daea7085d
+		sourceLineageTag: now_application_guid
+		summarizeBy: none
+		sourceColumn: now_application_guid
+
+		annotation SummarizationSetBy = Automatic
+
+	column mine_guid
+		dataType: string
+		lineageTag: c0aa75d4-79d6-4827-9f92-9674b11f0078
+		sourceLineageTag: mine_guid
+		summarizeBy: none
+		sourceColumn: mine_guid
+
+		annotation SummarizationSetBy = Automatic
+
+	column issue_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: adeeffd5-f76b-47a2-8621-69f89b38a03d
+		sourceLineageTag: issue_date
+		summarizeBy: none
+		sourceColumn: issue_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column issue_date_key
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 62b68d57-9238-45e4-8e8e-f436705e357a
+		sourceLineageTag: issue_date_key
+		summarizeBy: none
+		sourceColumn: issue_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column deleted_ind
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 82bb6c8c-019b-4149-adee-0065c7a22976
+		sourceLineageTag: deleted_ind
+		summarizeBy: none
+		sourceColumn: deleted_ind
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_approved_aia
+		dataType: int64
+		formatString: 0
+		lineageTag: 27b35578-dc1c-4fa2-abf6-74d5129342e5
+		sourceLineageTag: is_approved_aia
+		summarizeBy: sum
+		sourceColumn: is_approved_aia
+
+		annotation SummarizationSetBy = Automatic
+
+	column now_application_status_code
+		dataType: string
+		lineageTag: 82d5ec10-cc68-4d30-a63d-1217cac61c80
+		sourceLineageTag: now_application_status_code
+		summarizeBy: none
+		sourceColumn: now_application_status_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_administrative_amendment
+		dataType: int64
+		formatString: 0
+		lineageTag: 95a024c6-e660-4739-b883-ce8626b3d61d
+		sourceLineageTag: is_administrative_amendment
+		summarizeBy: sum
+		sourceColumn: is_administrative_amendment
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_now_permit = entity
+		mode: directLake
+		source
+			entityName: fact_now_permit
+			schemaName: gold
+			expressionSource: 'DirectLake - lh_gold'
+
