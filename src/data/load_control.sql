@@ -4989,21 +4989,12 @@ EXEC [app].[usp_upsert_pipeline_control]
     @priority = 100,
     @dependency_on = NULL;
 GO
--- MTA.MTA_APPLICATION: applications for the MTO Executive Summary. Same 4 columns as dev. TENURE_NUMBER_ID is read as text because it is an Oracle NUMBER with no precision, which fails the parquet copy.
-EXEC [app].[usp_upsert_pipeline_control]
-    @pipeline_name = 'pl_ingest_mto',
-    @source_system = 'MTOPROD',
-    @source_entity = 'MTA.MTA_APPLICATION',
-    @source_connection_string = 'nrkdb02.bcgov:1521/mtoprod.nrs.bcgov',
-    @key_vault_url = 'https://mines-fabric-kv01.vault.azure.net/',
-    @target_schema = 'raw/parquet',
-    @target_table = 'mta_application',
-    @source_query_template = 'SELECT APPLICATION_ID, APPLICATION_STATUS_CODE, TO_CHAR(TENURE_NUMBER_ID) AS TENURE_NUMBER_ID, SUBMISSION_DATE
-FROM MTA.MTA_APPLICATION',
-    @watermark_column = '',
-    @primary_key = NULL,
-    @load_type = 'FULL',
-    @load_frequency = NULL,
-    @priority = 100,
-    @dependency_on = NULL;
+-- MTA.MTA_APPLICATION: switched off. The copy fails with 'Invalid Decimal Precision or Scale' (TENURE_NUMBER_ID is an Oracle NUMBER with no precision).
+-- Re-add the upsert for this table once the pipeline can load it.
+UPDATE [app].[pipeline_control]
+SET [is_active] = 0
+WHERE [source_system] = 'MTOPROD'
+  AND [source_entity] = 'MTA.MTA_APPLICATION'
+  AND [target_table]  = 'mta_application'
+  AND [is_active]     = 1;
 GO
