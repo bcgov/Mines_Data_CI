@@ -4989,3 +4989,21 @@ EXEC [app].[usp_upsert_pipeline_control]
     @priority = 100,
     @dependency_on = NULL;
 GO
+-- MTA.MTA_APPLICATION: applications for the MTO Executive Summary. Same 4 columns as dev. The two ID columns are cast because Oracle NUMBER with no precision fails the parquet copy.
+EXEC [app].[usp_upsert_pipeline_control]
+    @pipeline_name = 'pl_ingest_mto',
+    @source_system = 'MTOPROD',
+    @source_entity = 'MTA.MTA_APPLICATION',
+    @source_connection_string = 'nrkdb02.bcgov:1521/mtoprod.nrs.bcgov',
+    @key_vault_url = 'https://mines-fabric-kv01.vault.azure.net/',
+    @target_schema = 'raw/parquet',
+    @target_table = 'mta_application',
+    @source_query_template = 'SELECT CAST(APPLICATION_ID AS NUMBER(38,0)) AS APPLICATION_ID, APPLICATION_STATUS_CODE, CAST(TENURE_NUMBER_ID AS NUMBER(38,0)) AS TENURE_NUMBER_ID, SUBMISSION_DATE
+FROM MTA.MTA_APPLICATION',
+    @watermark_column = '',
+    @primary_key = NULL,
+    @load_type = 'FULL',
+    @load_frequency = NULL,
+    @priority = 100,
+    @dependency_on = NULL;
+GO
