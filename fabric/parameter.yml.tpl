@@ -59,3 +59,13 @@ find_replace:
   - find_value: "abjnw3ynhwfevmbw2nuf4nm23q-oa7furyomgxetpsu3uwdcftvgu.datawarehouse.fabric.microsoft.com"
     replace_value:
       ${ENV_KEY}: "${SQL_ENDPOINT_HOST_LOWER}"
+
+# ── Semantic model connections ────────────────────────────────────────────────
+# Import models need an explicit connection to refresh. fabric-cicd takes one
+# connection id per model with no per-environment value, so each environment has
+# its own file, picked here by name and resolved relative to fabric/items/.
+# The ids are the warehouse connections Terraform manages (warehouse-mcm-mdp-<env>).
+# The deployment service principal must be a user of the connection; if it is not,
+# fabric-cicd logs a warning and the rest of the deployment continues.
+extend:
+  - "connection-bindings/${ENV_KEY}.yml"

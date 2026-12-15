@@ -1,0 +1,5 @@
+# Semantic model connections for DEV. Loaded by fabric/parameter.yml.tpl (extend).
+semantic_model_binding:
+  # warehouse-mcm-mdp-dev
+  - connection_id: "60a2dcfb-8aae-4e97-ba29-caee2af9f84a"
+    semantic_model_name: "Pipeline Monitoring Semantic Model"
