@@ -38,3 +38,7 @@ terraform-docs-*.tar.gz*
 
 # Fabric parameter files
 fabric/items/parameter.yml
+
+# Python bytecode
+__pycache__/
+*.pyc
