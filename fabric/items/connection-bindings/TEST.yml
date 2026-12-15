@@ -1,0 +1,5 @@
+# Semantic model connections for TEST. Loaded by fabric/parameter.yml.tpl (extend).
+semantic_model_binding:
+  # warehouse-mcm-mdp-test
+  - connection_id: "b452cf1e-b170-41d5-8037-85db8624192e"
+    semantic_model_name: "Pipeline Monitoring Semantic Model"

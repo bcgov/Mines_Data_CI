@@ -1,0 +1,298 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "ct_table",
+  "position": {
+    "x": 24,
+    "y": 496,
+    "z": 5000,
+    "width": 1232,
+    "height": 208,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pipeline Control"
+                    }
+                  },
+                  "Property": "pipeline_name"
+                }
+              },
+              "queryRef": "Pipeline Control.pipeline_name",
+              "nativeQueryRef": "pipeline_name",
+              "displayName": "Pipeline"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pipeline Control"
+                    }
+                  },
+                  "Property": "source_system"
+                }
+              },
+              "queryRef": "Pipeline Control.source_system",
+              "nativeQueryRef": "source_system",
+              "displayName": "Source"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pipeline Control"
+                    }
+                  },
+                  "Property": "source_entity"
+                }
+              },
+              "queryRef": "Pipeline Control.source_entity",
+              "nativeQueryRef": "source_entity",
+              "displayName": "Source entity"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pipeline Control"
+                    }
+                  },
+                  "Property": "target_table"
+                }
+              },
+              "queryRef": "Pipeline Control.target_table",
+              "nativeQueryRef": "target_table",
+              "displayName": "Target table"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pipeline Control"
+                    }
+                  },
+                  "Property": "load_type"
+                }
+              },
+              "queryRef": "Pipeline Control.load_type",
+              "nativeQueryRef": "load_type",
+              "displayName": "Load type"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pipeline Control"
+                    }
+                  },
+                  "Property": "watermark_column"
+                }
+              },
+              "queryRef": "Pipeline Control.watermark_column",
+              "nativeQueryRef": "watermark_column",
+              "displayName": "Watermark column"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pipeline Control"
+                    }
+                  },
+                  "Property": "last_watermark"
+                }
+              },
+              "queryRef": "Pipeline Control.last_watermark",
+              "nativeQueryRef": "last_watermark",
+              "displayName": "Last watermark"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pipeline Control"
+                    }
+                  },
+                  "Property": "last_run_status"
+                }
+              },
+              "queryRef": "Pipeline Control.last_run_status",
+              "nativeQueryRef": "last_run_status",
+              "displayName": "Last status"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pipeline Control"
+                    }
+                  },
+                  "Property": "last_run_date"
+                }
+              },
+              "queryRef": "Pipeline Control.last_run_date",
+              "nativeQueryRef": "last_run_date",
+              "displayName": "Last run (UTC)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pipeline Control"
+                    }
+                  },
+                  "Property": "Hours Since Table Last Run"
+                }
+              },
+              "queryRef": "Pipeline Control.Hours Since Table Last Run",
+              "nativeQueryRef": "Hours Since Table Last Run",
+              "displayName": "Hours since"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pipeline Control"
+                    }
+                  },
+                  "Property": "Tables Configured"
+                }
+              },
+              "queryRef": "Pipeline Control.Tables Configured",
+              "nativeQueryRef": "Tables Configured",
+              "displayName": "Active"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Pipeline Control"
+                  }
+                },
+                "Property": "Hours Since Table Last Run"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Control table (active rows)'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#003366'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#D8D8D8'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "4D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

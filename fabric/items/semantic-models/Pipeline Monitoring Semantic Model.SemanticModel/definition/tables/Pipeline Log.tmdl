@@ -1,0 +1,466 @@
+table 'Pipeline Log'
+	lineageTag: e3b9065a-5089-5d8c-a4b5-61ba1f56eb4a
+
+	/// Pipeline runs: distinct run_id values in app.pipeline_log.
+	measure 'Pipeline Runs' = DISTINCTCOUNT ( 'Pipeline Log'[run_id] )
+		formatString: #,0
+		displayFolder: Runs
+		lineageTag: fb5db56d-865b-5499-aa41-afbbd4889321
+
+	/// Runs in which at least one table load failed.
+	measure 'Failed Runs' =
+			COUNTROWS (
+			    FILTER (
+			        VALUES ( 'Pipeline Log'[run_id] ),
+			        CALCULATE ( COUNTROWS ( 'Pipeline Log' ), 'Pipeline Log'[status] = "FAILED" ) > 0
+			    )
+			)
+		formatString: #,0
+		displayFolder: Runs
+		lineageTag: b6ecda81-d9dd-522f-8f33-bbba442a3de9
+
+	/// Runs still in progress (a RUNNING table load and no failure yet). A row stuck in RUNNING for hours usually means the pipeline died before its END log step.
+	measure 'Running Runs' =
+			COUNTROWS (
+			    FILTER (
+			        VALUES ( 'Pipeline Log'[run_id] ),
+			        CALCULATE ( COUNTROWS ( 'Pipeline Log' ), 'Pipeline Log'[status] = "RUNNING" ) > 0
+			            && CALCULATE ( COUNTROWS ( 'Pipeline Log' ), 'Pipeline Log'[status] = "FAILED" ) = 0
+			    )
+			)
+		formatString: #,0
+		displayFolder: Runs
+		lineageTag: 21644bea-7dc8-527e-94a8-66712bdb182d
+
+	/// Runs in which every table load succeeded.
+	measure 'Succeeded Runs' = [Pipeline Runs] - [Failed Runs] - [Running Runs]
+		formatString: #,0
+		displayFolder: Runs
+		lineageTag: a46be165-7f5a-50a3-8c54-29d410d025c1
+
+	/// Succeeded runs as a share of finished runs.
+	measure 'Run Success Rate' = DIVIDE ( [Succeeded Runs], [Succeeded Runs] + [Failed Runs] )
+		formatString: 0.0%
+		displayFolder: Runs
+		lineageTag: 5d39dd65-074b-5947-98d6-2f79e2a3a7a2
+
+	/// Average wall-clock time of a run: first table start to last table end, in minutes.
+	measure 'Avg Run Duration (min)' =
+			AVERAGEX (
+			    VALUES ( 'Pipeline Log'[run_id] ),
+			    VAR _start = CALCULATE ( MIN ( 'Pipeline Log'[start_time] ) )
+			    VAR _end = CALCULATE ( MAX ( 'Pipeline Log'[end_time] ) )
+			    RETURN IF ( NOT ISBLANK ( _end ), DATEDIFF ( _start, _end, SECOND ) / 60 )
+			)
+		formatString: #,0.0
+		displayFolder: Runs
+		lineageTag: dc6fcef4-73de-58a4-81a5-c63c8214f21b
+
+	/// Longest run in the selection, in minutes.
+	measure 'Max Run Duration (min)' =
+			MAXX (
+			    VALUES ( 'Pipeline Log'[run_id] ),
+			    VAR _start = CALCULATE ( MIN ( 'Pipeline Log'[start_time] ) )
+			    VAR _end = CALCULATE ( MAX ( 'Pipeline Log'[end_time] ) )
+			    RETURN IF ( NOT ISBLANK ( _end ), DATEDIFF ( _start, _end, SECOND ) / 60 )
+			)
+		formatString: #,0.0
+		displayFolder: Runs
+		lineageTag: f5d6db4f-3d78-514d-953d-f503b68ee1c1
+
+	/// Earliest table start in the selection.
+	measure 'Run Start (UTC)' = MIN ( 'Pipeline Log'[start_time] )
+		formatString: yyyy-mm-dd hh:nn:ss
+		displayFolder: Runs
+		lineageTag: 70d1dd54-9b25-5d08-a882-5838fa4da8e7
+
+	/// Latest table end in the selection.
+	measure 'Run End (UTC)' = MAX ( 'Pipeline Log'[end_time] )
+		formatString: yyyy-mm-dd hh:nn:ss
+		displayFolder: Runs
+		lineageTag: be97f5dc-92fe-5d89-b364-92de7a713c28
+
+	/// FAILED if any table load in the selection failed, RUNNING if any is still running, otherwise SUCCEEDED. Use it per run_id.
+	measure 'Run Status' =
+			IF (
+			    ISEMPTY ( 'Pipeline Log' ), BLANK (),
+			    IF (
+			        CALCULATE ( COUNTROWS ( 'Pipeline Log' ), KEEPFILTERS ( 'Pipeline Log'[status] = "FAILED" ) ) > 0, "FAILED",
+			        IF ( CALCULATE ( COUNTROWS ( 'Pipeline Log' ), KEEPFILTERS ( 'Pipeline Log'[status] = "RUNNING" ) ) > 0, "RUNNING", "SUCCEEDED" )
+			    )
+			)
+		displayFolder: Runs
+		lineageTag: c634f879-6a0c-518f-bf04-077565747ebb
+
+	/// Status of the most recent run in the selection.
+	measure 'Last Run Status' =
+			VAR _runs = ADDCOLUMNS ( VALUES ( 'Pipeline Log'[run_id] ), "@start", CALCULATE ( MIN ( 'Pipeline Log'[start_time] ) ) )
+			VAR _last = SELECTCOLUMNS ( TOPN ( 1, _runs, [@start], DESC ), "run_id", 'Pipeline Log'[run_id] )
+			RETURN IF ( ISEMPTY ( _runs ), BLANK (), CALCULATE ( [Run Status], TREATAS ( _last, 'Pipeline Log'[run_id] ) ) )
+		displayFolder: Runs
+		lineageTag: d6dddf6d-f703-5ebf-a7a8-54060e418565
+
+	/// Start of the most recent table load in the selection.
+	measure 'Last Run Start (UTC)' = MAX ( 'Pipeline Log'[start_time] )
+		formatString: yyyy-mm-dd hh:nn:ss
+		displayFolder: Runs
+		lineageTag: 46bf6a29-e4f4-5310-b6d7-df5ea7569dcf
+
+	/// Hours between the most recent table load start and now (both UTC).
+	measure 'Hours Since Last Run' =
+			VAR _last = MAX ( 'Pipeline Log'[start_time] )
+			RETURN IF ( NOT ISBLANK ( _last ), DIVIDE ( DATEDIFF ( _last, UTCNOW (), MINUTE ), 60 ) )
+		formatString: #,0.0
+		displayFolder: Runs
+		lineageTag: 42643546-08bf-5bf0-b9b4-0c002299cbdd
+
+	/// Distinct pipelines that logged at least one table load.
+	measure 'Pipelines Run' = DISTINCTCOUNT ( 'Pipeline Log'[pipeline_name] )
+		formatString: #,0
+		displayFolder: Runs
+		lineageTag: 8c24be11-0c76-5aa5-a8ac-23ae098af228
+
+	/// Table loads: rows in app.pipeline_log (one per table per run).
+	measure 'Table Loads' = COUNTROWS ( 'Pipeline Log' )
+		formatString: #,0
+		displayFolder: Table loads
+		lineageTag: f315021d-1110-5261-846b-c03eba47da3b
+
+	/// Table loads with status SUCCEEDED.
+	measure 'Succeeded Loads' = CALCULATE ( COUNTROWS ( 'Pipeline Log' ), KEEPFILTERS ( 'Pipeline Log'[status] = "SUCCEEDED" ) )
+		formatString: #,0
+		displayFolder: Table loads
+		lineageTag: dbf1baf9-5c1e-5f22-9fc5-5935a36af721
+
+	/// Table loads with status FAILED.
+	measure 'Failed Loads' = CALCULATE ( COUNTROWS ( 'Pipeline Log' ), KEEPFILTERS ( 'Pipeline Log'[status] = "FAILED" ) )
+		formatString: #,0
+		displayFolder: Table loads
+		lineageTag: 821e7840-0d76-5b73-a574-21006d4a6efa
+
+	/// Table loads still RUNNING.
+	measure 'Running Loads' = CALCULATE ( COUNTROWS ( 'Pipeline Log' ), KEEPFILTERS ( 'Pipeline Log'[status] = "RUNNING" ) )
+		formatString: #,0
+		displayFolder: Table loads
+		lineageTag: e00bfd61-f9bc-5f79-af8e-55741d10f27a
+
+	/// Succeeded table loads as a share of finished loads.
+	measure 'Load Success Rate' = DIVIDE ( [Succeeded Loads], [Succeeded Loads] + [Failed Loads] )
+		formatString: 0.0%
+		displayFolder: Table loads
+		lineageTag: e053d0ef-7d4a-540c-8bb6-5de1ed98f723
+
+	/// Failed table loads as a share of finished loads.
+	measure 'Load Failure Rate' = DIVIDE ( [Failed Loads], [Succeeded Loads] + [Failed Loads] )
+		formatString: 0.0%
+		displayFolder: Table loads
+		lineageTag: 8e903562-e9e4-59a7-970e-4e243eb66dc0
+
+	/// Average time to load one table, in seconds (finished loads only).
+	measure 'Avg Load Duration (sec)' = AVERAGE ( 'Pipeline Log'[duration_seconds] )
+		formatString: #,0.0
+		displayFolder: Table loads
+		lineageTag: 35448be8-d626-5304-abf3-52c91440402a
+
+	/// Longest single table load, in seconds.
+	measure 'Max Load Duration (sec)' = MAX ( 'Pipeline Log'[duration_seconds] )
+		formatString: #,0.0
+		displayFolder: Table loads
+		lineageTag: ed319ee7-3965-5965-805c-c6b65baa120a
+
+	/// Sum of table load durations, in hours. Loads run in parallel, so this exceeds wall-clock time.
+	measure 'Total Load Time (hrs)' = DIVIDE ( SUM ( 'Pipeline Log'[duration_seconds] ), 3600 )
+		formatString: #,0.0
+		displayFolder: Table loads
+		lineageTag: 40b238f9-2019-5ded-bb4f-dccd6dbf0997
+
+	/// Start of the most recent table load in the selection.
+	measure 'Last Load Start (UTC)' = MAX ( 'Pipeline Log'[start_time] )
+		formatString: yyyy-mm-dd hh:nn:ss
+		displayFolder: Table loads
+		lineageTag: 1d382703-f6a6-59e3-b5b5-d2fd4eabfd9e
+
+	/// Rows read from source.
+	measure 'Rows Read' = SUM ( 'Pipeline Log'[rows_read] )
+		formatString: #,0
+		displayFolder: Table loads
+		lineageTag: e66e28da-3ec5-5383-8142-582e5f583319
+
+	/// Rows written to the target.
+	measure 'Rows Written' = SUM ( 'Pipeline Log'[rows_written] )
+		formatString: #,0
+		displayFolder: Table loads
+		lineageTag: 46e77107-eec1-56e4-aedf-19e4561766cd
+
+	/// Rows skipped by the copy.
+	measure 'Rows Skipped' = SUM ( 'Pipeline Log'[rows_skipped] )
+		formatString: #,0
+		displayFolder: Table loads
+		lineageTag: 7ddc8761-3782-5088-839b-759ad6db23d2
+
+	/// Distinct target tables loaded at least once in the selection.
+	measure 'Tables Processed' = DISTINCTCOUNTNOBLANK ( 'Pipeline Log'[target_object] )
+		formatString: #,0
+		displayFolder: Table loads
+		lineageTag: 21a63e0b-6f9c-5ab1-ac31-3cfb55f626cc
+
+	/// Distinct target tables with at least one failed load in the selection.
+	measure 'Tables Failed' = CALCULATE ( DISTINCTCOUNTNOBLANK ( 'Pipeline Log'[target_object] ), KEEPFILTERS ( 'Pipeline Log'[status] = "FAILED" ) )
+		formatString: #,0
+		displayFolder: Table loads
+		lineageTag: 52f7bfe9-99e0-595c-ac8d-cabae1ab4046
+
+	/// Distinct source systems (from the control table) that had at least one table loaded in the selection.
+	measure 'Data Sources Processed' =
+			COUNTROWS (
+			    FILTER (
+			        SUMMARIZE ( 'Pipeline Log', 'Pipeline Control'[source_system] ),
+			        NOT ISBLANK ( 'Pipeline Control'[source_system] )
+			    )
+			)
+		formatString: #,0
+		displayFolder: Table loads
+		lineageTag: 6416f6a5-bc39-5628-97c0-3220ef274f38
+
+	column log_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: da185033-650d-5805-8a54-ab50ec9fa2dc
+		summarizeBy: none
+		sourceColumn: log_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column run_id
+		dataType: string
+		lineageTag: 718fab82-0bc2-532b-a3ad-4007a814b467
+		summarizeBy: none
+		sourceColumn: run_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column activity_run_id
+		dataType: string
+		isHidden
+		lineageTag: 385d1119-f5a9-523a-ab77-57c905230d62
+		summarizeBy: none
+		sourceColumn: activity_run_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column control_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 543c2961-b6a5-591e-bd9f-280029c08193
+		summarizeBy: none
+		sourceColumn: control_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column pipeline_name
+		dataType: string
+		lineageTag: b67ae5cf-0e2d-5015-8858-aa1799adb4aa
+		summarizeBy: none
+		sourceColumn: pipeline_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_entity
+		dataType: string
+		lineageTag: 84bf6c8e-040c-5905-af80-4c84e7c26af2
+		summarizeBy: none
+		sourceColumn: source_entity
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_schema
+		dataType: string
+		lineageTag: 6fa93fed-567f-5ecd-8343-5d772a946b79
+		summarizeBy: none
+		sourceColumn: target_schema
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_table
+		dataType: string
+		lineageTag: 82d720b3-23c0-5ed4-9802-8c28249b4172
+		summarizeBy: none
+		sourceColumn: target_table
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_object
+		dataType: string
+		lineageTag: 14fbb24a-d72d-50c5-99ce-090189d98b1a
+		summarizeBy: none
+		sourceColumn: target_object
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: ae4218c3-8e37-5132-b395-cc0b31155bad
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column rows_read
+		dataType: int64
+		formatString: #,0
+		lineageTag: 25ff5a0d-fb8f-5cca-901b-d47bba721d12
+		summarizeBy: sum
+		sourceColumn: rows_read
+
+		annotation SummarizationSetBy = Automatic
+
+	column rows_written
+		dataType: int64
+		formatString: #,0
+		lineageTag: 5f090c97-259f-5f29-9213-d19634d7e285
+		summarizeBy: sum
+		sourceColumn: rows_written
+
+		annotation SummarizationSetBy = Automatic
+
+	column rows_skipped
+		dataType: int64
+		formatString: #,0
+		lineageTag: cc740dee-8a65-58d5-973b-33186f32fca3
+		summarizeBy: sum
+		sourceColumn: rows_skipped
+
+		annotation SummarizationSetBy = Automatic
+
+	column from_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn:ss
+		lineageTag: 15db4c49-c2d6-53ec-b734-dbc2d53cd885
+		summarizeBy: none
+		sourceColumn: from_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column to_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn:ss
+		lineageTag: 5d1333f5-7dbf-5c20-a101-1027c56116e6
+		summarizeBy: none
+		sourceColumn: to_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column watermark_start
+		dataType: string
+		lineageTag: 9631a3f7-941a-5e57-8c01-fce403a1b5ef
+		summarizeBy: none
+		sourceColumn: watermark_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column watermark_end
+		dataType: string
+		lineageTag: 1a99bc9b-aa3c-500d-a3a6-3142425737a7
+		summarizeBy: none
+		sourceColumn: watermark_end
+
+		annotation SummarizationSetBy = Automatic
+
+	column error_message
+		dataType: string
+		lineageTag: d714d505-54fe-5c8f-b313-79099d3dbab1
+		summarizeBy: none
+		sourceColumn: error_message
+
+		annotation SummarizationSetBy = Automatic
+
+	column error_code
+		dataType: string
+		lineageTag: 53e1f235-9b52-5580-96ea-f7ea3559f1ec
+		summarizeBy: none
+		sourceColumn: error_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_time
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn:ss
+		lineageTag: 88185617-3e38-58eb-bb98-600de4c79216
+		summarizeBy: none
+		sourceColumn: start_time
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_time
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn:ss
+		lineageTag: c8950822-1044-55d5-8b0b-b1225214f979
+		summarizeBy: none
+		sourceColumn: end_time
+
+		annotation SummarizationSetBy = Automatic
+
+	column run_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: a287ff76-3941-5c49-beb5-dcfdce4ea8e2
+		summarizeBy: none
+		sourceColumn: run_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column duration_seconds
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 5b8d6e30-ceba-51b9-9c3f-2a1138bb7b65
+		summarizeBy: sum
+		sourceColumn: duration_seconds
+
+		annotation SummarizationSetBy = Automatic
+
+	column environment
+		dataType: string
+		lineageTag: 43288dc5-6dcb-5030-bc2f-6d1a7fa6316f
+		summarizeBy: none
+		sourceColumn: environment
+
+		annotation SummarizationSetBy = Automatic
+
+	column triggered_by
+		dataType: string
+		lineageTag: ab8be580-4332-5481-82f1-2855faec1abf
+		summarizeBy: none
+		sourceColumn: triggered_by
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Pipeline Log' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpoint, WarehouseName),
+				    Log = Source{[Schema = "app", Item = "pipeline_log"]}[Data],
+				    Cutoff = Date.AddDays(DateTimeZone.RemoveZone(DateTimeZone.UtcNow()), -HistoryDays),
+				    Recent = Table.SelectRows(Log, each [start_time] >= Cutoff),
+				    Kept = Table.SelectColumns(Recent, {
+				        "log_id", "run_id", "activity_run_id", "pipeline_name", "source_entity", "target_schema", "target_table",
+				        "status", "rows_read", "rows_written", "rows_skipped", "from_date", "to_date", "watermark_start", "watermark_end",
+				        "error_message", "error_code", "start_time", "end_time", "environment", "triggered_by"}),
+				    Status = Table.TransformColumns(Kept, {{"status", each Text.Upper(Text.Trim(_)), type text}}),
+				    // The pipelines key every log row as "<pipeline RunId>-<control_id>" (see pl_ingest_*.DataPipeline).
+				    WithControlId = Table.AddColumn(Status, "control_id", each
+				        try Int64.From(Text.AfterDelimiter([activity_run_id], "-", {0, RelativePosition.FromEnd})) otherwise null, Int64.Type),
+				    WithObject = Table.AddColumn(WithControlId, "target_object", each
+				        Text.Combine(List.Select({[target_schema], [target_table]}, each _ <> null and _ <> ""), "/"), type text),
+				    WithDate = Table.AddColumn(WithObject, "run_date", each DateTime.From(Date.From([start_time])), type datetime),
+				    WithDuration = Table.AddColumn(WithDate, "duration_seconds", each
+				        if [end_time] = null then null else Duration.TotalSeconds([end_time] - [start_time]), type number),
+				    Typed = Table.TransformColumnTypes(WithDuration, {
+				        {"log_id", Int64.Type}, {"rows_read", Int64.Type}, {"rows_written", Int64.Type}, {"rows_skipped", Int64.Type},
+				        {"from_date", type datetime}, {"to_date", type datetime}, {"start_time", type datetime}, {"end_time", type datetime}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

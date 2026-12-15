@@ -1,0 +1,261 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "ct_kpi",
+  "position": {
+    "x": 24,
+    "y": 156,
+    "z": 3000,
+    "width": 1232,
+    "height": 96,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pipeline Control"
+                    }
+                  },
+                  "Property": "Tables Configured"
+                }
+              },
+              "queryRef": "Pipeline Control.Tables Configured",
+              "nativeQueryRef": "Tables Configured"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pipeline Control"
+                    }
+                  },
+                  "Property": "Data Sources Configured"
+                }
+              },
+              "queryRef": "Pipeline Control.Data Sources Configured",
+              "nativeQueryRef": "Data Sources Configured"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pipeline Control"
+                    }
+                  },
+                  "Property": "Source Schemas Configured"
+                }
+              },
+              "queryRef": "Pipeline Control.Source Schemas Configured",
+              "nativeQueryRef": "Source Schemas Configured"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pipeline Control"
+                    }
+                  },
+                  "Property": "Incremental Tables"
+                }
+              },
+              "queryRef": "Pipeline Control.Incremental Tables",
+              "nativeQueryRef": "Incremental Tables"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pipeline Control"
+                    }
+                  },
+                  "Property": "Full Load Tables"
+                }
+              },
+              "queryRef": "Pipeline Control.Full Load Tables",
+              "nativeQueryRef": "Full Load Tables"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pipeline Control"
+                    }
+                  },
+                  "Property": "Tables Never Run"
+                }
+              },
+              "queryRef": "Pipeline Control.Tables Never Run",
+              "nativeQueryRef": "Tables Never Run"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pipeline Control"
+                    }
+                  },
+                  "Property": "Tables Last Failed"
+                }
+              },
+              "queryRef": "Pipeline Control.Tables Last Failed",
+              "nativeQueryRef": "Tables Last Failed"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pipeline Control"
+                    }
+                  },
+                  "Property": "Tables Not Run in 48h"
+                }
+              },
+              "queryRef": "Pipeline Control.Tables Not Run in 48h",
+              "nativeQueryRef": "Tables Not Run in 48h"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "layout": [
+        {
+          "properties": {
+            "maxTiles": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "value": [
+        {
+          "properties": {
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#003366'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "22D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Arial'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "label": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#55595F'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Arial'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ]
+    }
+  }
+}
