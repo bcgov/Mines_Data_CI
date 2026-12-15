@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "b2000000000000000035",
   "position": {
     "x": 1110,
     "y": 382,
     "z": 53,
-    "width": 460,
     "height": 94,
+    "width": 460,
     "tabOrder": 53
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_date.fiscal_month_label",
-              "nativeQueryRef": "fiscal_month_label"
+              "nativeQueryRef": "fiscal_month_label",
+              "active": true
             }
           ]
         },
@@ -51,7 +52,6 @@
         }
       }
     },
-    "drillFilterOtherVisuals": true,
     "objects": {
       "legend": [
         {
@@ -190,13 +190,6 @@
                 }
               }
             },
-            "fontColor": {
-              "expr": {
-                "Literal": {
-                  "Value": "'#FCBA19'"
-                }
-              }
-            },
             "alignment": {
               "expr": {
                 "Literal": {
@@ -240,6 +233,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "b2000000000000000042",
   "position": {
     "x": 1096,
     "y": 596,
     "z": 66,
-    "width": 480,
     "height": 206,
+    "width": 480,
     "tabOrder": 66
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_mine.mine_region_desc",
-              "nativeQueryRef": "mine_region_desc"
+              "nativeQueryRef": "mine_region_desc",
+              "active": true
             }
           ]
         },
@@ -67,7 +68,6 @@
         }
       }
     },
-    "drillFilterOtherVisuals": true,
     "objects": {
       "legend": [
         {
@@ -225,13 +225,6 @@
                 }
               }
             },
-            "fontColor": {
-              "expr": {
-                "Literal": {
-                  "Value": "'#1F2933'"
-                }
-              }
-            },
             "alignment": {
               "expr": {
                 "Literal": {
@@ -302,13 +295,6 @@
                 }
               }
             },
-            "color": {
-              "expr": {
-                "Literal": {
-                  "Value": "'#D8DDE3'"
-                }
-              }
-            },
             "radius": {
               "expr": {
                 "Literal": {
@@ -328,17 +314,11 @@
                   "Value": "true"
                 }
               }
-            },
-            "color": {
-              "expr": {
-                "Literal": {
-                  "Value": "'#FFFFFF'"
-                }
-              }
             }
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }
