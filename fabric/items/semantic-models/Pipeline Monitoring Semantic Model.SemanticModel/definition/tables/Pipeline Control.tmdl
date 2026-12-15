@@ -1,0 +1,271 @@
+table 'Pipeline Control'
+	lineageTag: e11b1c16-78be-5ab2-841b-1ba022c0a61f
+
+	/// Active rows in app.pipeline_control: tables the pipelines are set up to load.
+	measure 'Tables Configured' = CALCULATE ( COUNTROWS ( 'Pipeline Control' ), KEEPFILTERS ( 'Pipeline Control'[is_active] = TRUE () ) )
+		formatString: #,0
+		displayFolder: Control table
+		lineageTag: c8dd834e-560b-5a1a-a311-d20defdb6319
+
+	/// Distinct source systems among active control rows.
+	measure 'Data Sources Configured' = CALCULATE ( DISTINCTCOUNTNOBLANK ( 'Pipeline Control'[source_system] ), KEEPFILTERS ( 'Pipeline Control'[is_active] = TRUE () ) )
+		formatString: #,0
+		displayFolder: Control table
+		lineageTag: 5d9de111-5759-580a-b35c-3843778cecc2
+
+	/// Distinct pipelines among active control rows.
+	measure 'Pipelines Configured' = CALCULATE ( DISTINCTCOUNTNOBLANK ( 'Pipeline Control'[pipeline_name] ), KEEPFILTERS ( 'Pipeline Control'[is_active] = TRUE () ) )
+		formatString: #,0
+		displayFolder: Control table
+		lineageTag: 7845748e-b85b-5285-b039-47abb8c36159
+
+	/// Distinct source system + schema pairs among active control rows.
+	measure 'Source Schemas Configured' = CALCULATE ( DISTINCTCOUNTNOBLANK ( 'Pipeline Control'[source_schema] ), KEEPFILTERS ( 'Pipeline Control'[is_active] = TRUE () ) )
+		formatString: #,0
+		displayFolder: Control table
+		lineageTag: 6cba1678-20e7-575a-a790-836f07853528
+
+	/// Active tables loaded incrementally.
+	measure 'Incremental Tables' = CALCULATE ( [Tables Configured], KEEPFILTERS ( 'Pipeline Control'[load_type] = "INCREMENTAL" ) )
+		formatString: #,0
+		displayFolder: Control table
+		lineageTag: b1530584-65e0-5c9f-bed7-092905099628
+
+	/// Active tables reloaded in full every run.
+	measure 'Full Load Tables' = CALCULATE ( [Tables Configured], KEEPFILTERS ( 'Pipeline Control'[load_type] = "FULL" ) )
+		formatString: #,0
+		displayFolder: Control table
+		lineageTag: 3c0715cc-e686-579a-be0a-c386e4b12424
+
+	/// Active tables with no completed run yet.
+	measure 'Tables Never Run' = CALCULATE ( [Tables Configured], KEEPFILTERS ( ISBLANK ( 'Pipeline Control'[last_run_date] ) ) )
+		formatString: #,0
+		displayFolder: Control table
+		lineageTag: a4fc83b3-38a6-58f4-b79c-9f44326636b3
+
+	/// Active tables whose most recent run failed.
+	measure 'Tables Last Failed' = CALCULATE ( [Tables Configured], KEEPFILTERS ( 'Pipeline Control'[last_run_status] = "FAILED" ) )
+		formatString: #,0
+		displayFolder: Control table
+		lineageTag: 4aa5951b-efaa-5b63-a4c0-c1ef25c6cf9f
+
+	/// Active tables whose last completed run is more than 48 hours old.
+	measure 'Tables Not Run in 48h' =
+			CALCULATE (
+			    [Tables Configured],
+			    KEEPFILTERS ( NOT ISBLANK ( 'Pipeline Control'[last_run_date] ) && 'Pipeline Control'[last_run_date] < UTCNOW () - 2 )
+			)
+		formatString: #,0
+		displayFolder: Control table
+		lineageTag: 69561220-c7d7-5a7d-9426-b1445e763dfa
+
+	/// Hours since the most recent last_run_date in the selection.
+	measure 'Hours Since Table Last Run' =
+			VAR _last = MAX ( 'Pipeline Control'[last_run_date] )
+			RETURN IF ( NOT ISBLANK ( _last ), DIVIDE ( DATEDIFF ( _last, UTCNOW (), MINUTE ), 60 ) )
+		formatString: #,0.0
+		displayFolder: Control table
+		lineageTag: 96aebf28-4f53-5957-ac33-9be38acb37d3
+
+	column control_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 569882a0-e15f-5f8e-bc10-4ee8cdecc9c8
+		summarizeBy: none
+		sourceColumn: control_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column pipeline_name
+		dataType: string
+		lineageTag: dcfb3e42-5e5b-5289-aae9-d828d600cdf2
+		summarizeBy: none
+		sourceColumn: pipeline_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_system
+		dataType: string
+		lineageTag: 8cc038c3-dc4a-5364-8060-176ce75a07d2
+		summarizeBy: none
+		sourceColumn: source_system
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_entity
+		dataType: string
+		lineageTag: 242e8f34-27a3-5ad3-8ed8-1199089aa371
+		summarizeBy: none
+		sourceColumn: source_entity
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_schema
+		dataType: string
+		lineageTag: 92e371ca-93ce-5112-9857-ef72f1407f0a
+		summarizeBy: none
+		sourceColumn: source_schema
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_schema
+		dataType: string
+		lineageTag: f51bd55d-8ec2-5066-a4d5-31c446919d86
+		summarizeBy: none
+		sourceColumn: target_schema
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_table
+		dataType: string
+		lineageTag: ec59dab7-606e-5819-b140-66a2554afb42
+		summarizeBy: none
+		sourceColumn: target_table
+
+		annotation SummarizationSetBy = Automatic
+
+	column watermark_column
+		dataType: string
+		lineageTag: 3c1ee7f0-8c3c-5fb1-8c0d-7a83423da33f
+		summarizeBy: none
+		sourceColumn: watermark_column
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_watermark
+		dataType: string
+		lineageTag: 10dfd2c8-82cb-5fcc-8943-1bf33731a0c3
+		summarizeBy: none
+		sourceColumn: last_watermark
+
+		annotation SummarizationSetBy = Automatic
+
+	column primary_key
+		dataType: string
+		lineageTag: 49d299f5-d48f-55bd-93f8-74dc283928e7
+		summarizeBy: none
+		sourceColumn: primary_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column load_type
+		dataType: string
+		lineageTag: 4eb5e307-0a4b-5efa-8cee-2874819d56b3
+		summarizeBy: none
+		sourceColumn: load_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_active
+		dataType: boolean
+		lineageTag: 4a804ded-3bce-54ee-a8bc-b5f1c11433e1
+		summarizeBy: none
+		sourceColumn: is_active
+
+		annotation SummarizationSetBy = Automatic
+
+	column load_frequency
+		dataType: string
+		lineageTag: 8f8b808b-0795-503f-bdd8-07a0f6af7e0b
+		summarizeBy: none
+		sourceColumn: load_frequency
+
+		annotation SummarizationSetBy = Automatic
+
+	column priority
+		dataType: int64
+		formatString: 0
+		lineageTag: 8f00bc93-95d4-5019-b099-e29136a5c9ea
+		summarizeBy: none
+		sourceColumn: priority
+
+		annotation SummarizationSetBy = Automatic
+
+	column dependency_on
+		dataType: string
+		lineageTag: ca3c31b4-5717-5605-a58f-1687c77807fa
+		summarizeBy: none
+		sourceColumn: dependency_on
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_run_status
+		dataType: string
+		lineageTag: 1e3d1e0c-6ca4-529b-9426-fc09a2ef3536
+		summarizeBy: none
+		sourceColumn: last_run_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_run_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn:ss
+		lineageTag: e03c84d0-502e-51d2-8b14-b37439ff5fcb
+		summarizeBy: none
+		sourceColumn: last_run_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column from_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn:ss
+		lineageTag: c9545f06-00b8-5cf0-a63e-64a8d835f6af
+		summarizeBy: none
+		sourceColumn: from_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column to_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn:ss
+		lineageTag: d4be35ed-0193-5f9e-89e2-eb3bf91ee7c9
+		summarizeBy: none
+		sourceColumn: to_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column created_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn:ss
+		lineageTag: d9e45ffd-b32a-5ea5-b83e-ed05a119d492
+		summarizeBy: none
+		sourceColumn: created_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column modified_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn:ss
+		lineageTag: 84e2a5ff-9d97-5d87-a00f-7458be3c19e7
+		summarizeBy: none
+		sourceColumn: modified_date
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Pipeline Control' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlEndpoint, WarehouseName),
+				    Control = Source{[Schema = "app", Item = "pipeline_control"]}[Data],
+				    // Connection strings, Key Vault URLs and query templates stay out of the model on purpose.
+				    Kept = Table.SelectColumns(Control, {
+				        "control_id", "pipeline_name", "source_system", "source_entity", "target_schema", "target_table",
+				        "watermark_column", "last_watermark", "primary_key", "load_type", "is_active", "load_frequency", "priority",
+				        "dependency_on", "last_run_status", "last_run_date", "from_date", "to_date", "created_date", "modified_date"}),
+				    Upper = Table.TransformColumns(Kept, {
+				        {"load_type", each if _ = null then null else Text.Upper(_), type text},
+				        {"last_run_status", each if _ = null then null else Text.Upper(_), type text}}),
+				    // "public.variance_document_xref" -> "mds.public"; entities without a schema fall back to the source system.
+				    WithSchema = Table.AddColumn(Upper, "source_schema", each
+				        [source_system] & (if [source_entity] <> null and Text.Contains([source_entity], ".")
+				            then "." & Text.BeforeDelimiter([source_entity], ".") else ""), type text),
+				    Typed = Table.TransformColumnTypes(WithSchema, {
+				        {"control_id", Int64.Type}, {"priority", Int64.Type}, {"is_active", type logical},
+				        {"last_run_date", type datetime}, {"from_date", type datetime}, {"to_date", type datetime},
+				        {"created_date", type datetime}, {"modified_date", type datetime}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,7 @@
+relationship 004a833f-b5fb-5caa-a4e1-8806144e50fc
+	fromColumn: 'Pipeline Log'.control_id
+	toColumn: 'Pipeline Control'.control_id
+
+relationship 048f55a2-55d0-51af-a002-726df281000b
+	fromColumn: 'Pipeline Log'.run_date
+	toColumn: Date.Date
