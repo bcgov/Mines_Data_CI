@@ -1252,8 +1252,8 @@ EXEC [app].[usp_upsert_pipeline_control]
     @target_table = 'user_version',
     @source_query_template = 'SELECT *
 FROM public.user_version
-WHERE update_timestamp >= @from_date
-  AND update_timestamp < @to_date',
+WHERE update_timestamp >= ''@from_date''
+  AND update_timestamp < ''@to_date''',
     @watermark_column = 'update_timestamp',
     @primary_key = 'sub',
     @load_type = 'INCREMENTAL',
@@ -4728,6 +4728,27 @@ WHERE update_timestamp >= ''@from_date''
     @watermark_column = 'update_timestamp',
     @primary_key = 'application_reason_code',
     @load_type = 'INCREMENTAL',
+    @load_frequency = NULL,
+    @priority = 100,
+    @dependency_on = NULL;
+GO
+-- MTA.MTA_APPLICATION: applications for the MTO Executive Summary.
+-- Every column that could be an Oracle NUMBER is read as text. A NUMBER with no
+-- precision reaches the parquet writer as (38,127) and the copy fails with
+-- 'Invalid Decimal Precision or Scale'. CAST(... AS NUMBER(38,0)) does not help.
+EXEC [app].[usp_upsert_pipeline_control]
+    @pipeline_name = 'pl_ingest_mto',
+    @source_system = 'MTOPROD',
+    @source_entity = 'MTA.MTA_APPLICATION',
+    @source_connection_string = 'nrkdb02.bcgov:1521/mtoprod.nrs.bcgov',
+    @key_vault_url = 'https://mines-fabric-kv01.vault.azure.net/',
+    @target_schema = 'raw/parquet',
+    @target_table = 'mta_application',
+    @source_query_template = 'SELECT TO_CHAR(APPLICATION_ID) AS APPLICATION_ID, TO_CHAR(APPLICATION_STATUS_CODE) AS APPLICATION_STATUS_CODE, TO_CHAR(TENURE_NUMBER_ID) AS TENURE_NUMBER_ID, SUBMISSION_DATE
+FROM MTA.MTA_APPLICATION',
+    @watermark_column = '',
+    @primary_key = NULL,
+    @load_type = 'FULL',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
