@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Post-publish setup for the Pipeline Monitoring semantic model.
+"""One-time setup for the Pipeline Monitoring semantic model.
 
-Called by .github/workflows/fabric.yml after fabric/deploy.py. The model is in
-Import mode (it reads app.pipeline_log and app.pipeline_control from the
-warehouse), so after fabric-cicd publishes it, it needs three things that the
-item definition cannot carry:
+Run once by hand per workspace after fabric.yml has published the model. No
+workflow calls this script. The model is in Import mode (it reads
+app.pipeline_log and app.pipeline_control from the warehouse), so after
+fabric-cicd publishes it, it needs three things that the item definition cannot
+carry:
 
   1. Credentials: bind it to the warehouse's shareable cloud connection
      (the same connection the ingest pipelines use for logging).
   2. A refresh schedule: after each pipeline run (08:00 and 17:00 Pacific).
-  3. A first refresh, so the report shows data right after deployment.
+  3. A first refresh, so the report shows data right away.
 
 Environment variables:
     FABRIC_WORKSPACE_ID      target workspace GUID
@@ -21,7 +22,7 @@ Environment variables:
     MONITOR_REFRESH_TIMES    default "09:00,12:00,18:00" (Pacific)
 
 Every step is best effort: a failure prints a warning with the manual fix and
-the script exits 0, so it never blocks the rest of the Fabric deployment.
+the script exits 0, so read the output to confirm that each step worked.
 """
 
 import os
@@ -94,7 +95,7 @@ def main() -> int:
         print(f"Refresh schedule: daily at {', '.join(times)} Pacific")
     else:
         warn(f"Could not set the refresh schedule: {r.status_code} {r.text[:300]}. "
-             "This usually means the model has no credentials yet; set them, then re-run the workflow.")
+             "This usually means the model has no credentials yet; set them, then re-run this script.")
 
     r = s.post(f"{base}/{model_id}/refreshes", timeout=60, json={"notifyOption": "NoNotification"})
     if r.status_code in (200, 202):
@@ -108,6 +109,6 @@ def main() -> int:
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except Exception as exc:  # never block the deployment
+    except Exception as exc:  # best effort: report it as a warning
         warn(f"configure_monitoring failed: {exc}")
         sys.exit(0)
