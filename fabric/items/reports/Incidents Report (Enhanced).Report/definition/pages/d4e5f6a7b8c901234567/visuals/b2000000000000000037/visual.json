@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "b2000000000000000037",
   "position": {
     "x": 24,
     "y": 596,
     "z": 55,
-    "width": 560,
     "height": 206,
+    "width": 560,
     "tabOrder": 55
   },
   "visual": {
@@ -96,7 +96,6 @@
         "isDefaultSort": true
       }
     },
-    "drillFilterOtherVisuals": true,
     "objects": {
       "columnHeaders": [
         {
@@ -285,51 +284,6 @@
           }
         }
       ],
-      "dataBars": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "positiveColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#9BC2E6'"
-                    }
-                  }
-                }
-              }
-            },
-            "axisColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#FFFFFF'"
-                    }
-                  }
-                }
-              }
-            },
-            "hideText": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "fact_mine_incident.Last 4 weeks"
-          }
-        }
-      ],
       "columnWidth": [
         {
           "properties": {
@@ -419,13 +373,6 @@
                 }
               }
             },
-            "fontColor": {
-              "expr": {
-                "Literal": {
-                  "Value": "'#1F2933'"
-                }
-              }
-            },
             "alignment": {
               "expr": {
                 "Literal": {
@@ -456,7 +403,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Last 4 weeks against the previous 4  \u00b7  categories recorded since May 2018'"
+                  "Value": "'Last 4 weeks against the previous 4  ·  categories recorded since May 2018'"
                 }
               }
             },
@@ -491,13 +438,6 @@
                 }
               }
             },
-            "color": {
-              "expr": {
-                "Literal": {
-                  "Value": "'#D8DDE3'"
-                }
-              }
-            },
             "radius": {
               "expr": {
                 "Literal": {
@@ -517,17 +457,11 @@
                   "Value": "true"
                 }
               }
-            },
-            "color": {
-              "expr": {
-                "Literal": {
-                  "Value": "'#FFFFFF'"
-                }
-              }
             }
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }
