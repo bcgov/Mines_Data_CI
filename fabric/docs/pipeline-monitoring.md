@@ -56,29 +56,35 @@ Deployment uses the existing `fabric.yml` workflow and `fabric/deploy.py`, uncha
 Merging to `dev` (then `test`, `main`) publishes the model and the report, the same as
 every other report.
 
+The model is in Import mode, so it needs an explicit connection. Each deployment binds it to
+that environment's warehouse connection: `fabric/parameter.yml.tpl` loads
+`fabric/items/connection-bindings/<ENV>.yml`, which holds the connection ID.
+
+| Environment | Connection |
+|-------------|------------|
+| DEV | `warehouse-mcm-mdp-dev` |
+| TEST | `warehouse-mcm-mdp-test` |
+| PROD | `warehouse-mcm-mdp-prod` |
+
+The deployment service principal must be a user of each connection. If binding fails, the
+deployment still succeeds and the job log shows a warning or error, so check the
+**Publish Fabric items** step.
+
 ### One-time setup per workspace
 
-The model is in Import mode, so it shows no data until it has credentials and a refresh.
-After the first publish to each workspace, do one of the following.
+Publishing does not load data or set a schedule. After the first publish to each workspace:
 
-**With the script.** Set these environment variables, then run
-`python fabric/configure_monitoring.py` (needs `requests` and `azure-identity`):
+1. Choose **Refresh now** on the model.
+2. In the model's **Settings → Scheduled refresh**, add 09:00, 12:00 and 18:00 Pacific
+   (pipelines run 08:00 and 17:00). Only the model's owner can change this.
 
-| Variable | Value |
-|----------|-------|
-| `FABRIC_WORKSPACE_ID` | target workspace GUID |
-| `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` | the deployment service principal, which must be a user of the warehouse connection |
-| `MONITOR_CONNECTION_ID` | GUID of the warehouse connection (Manage connections and gateways) |
+`fabric/configure_monitoring.py` does both. It needs `requests` and `azure-identity`, and
+`FABRIC_WORKSPACE_ID`, `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` and `AZURE_CLIENT_SECRET` set to
+the deployment service principal's values. Set `MONITOR_CONNECTION_ID` as well only if the
+deployment could not bind the connection. It prints a warning and still exits 0 if a step
+fails, so read the output.
 
-It binds the model to the warehouse connection, schedules refreshes daily at 09:00, 12:00
-and 18:00 Pacific (pipelines run 08:00 and 17:00), and starts a refresh. If a step fails it
-prints a warning and still exits 0, so read the output.
-
-**By hand, in the workspace.**
-
-1. Model **Settings → Gateway and cloud connections**: map the SQL source to the warehouse
-   connection (or **Data source credentials → Edit → OAuth2**).
-2. **Scheduled refresh**: add the times above, then refresh the model once.
+If the connection has to be set by hand, use **Settings → Gateway and cloud connections**.
 
 ## Editing
 
