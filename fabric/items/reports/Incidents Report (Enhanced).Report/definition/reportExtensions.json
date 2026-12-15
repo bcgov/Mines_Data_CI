@@ -1,0 +1,425 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/reportExtension/1.0.0/schema.json",
+  "name": "extension",
+  "entities": [
+    {
+      "name": "fact_mine_incident",
+      "measures": [
+        {
+          "name": "MDP IN RT This FY",
+          "dataType": "Double",
+          "expression": "VAR asof = TODAY ()\nVAR fy = IF ( MONTH ( asof ) >= 4, YEAR ( asof ), YEAR ( asof ) - 1 )\nVAR cm = IF ( MONTH ( asof ) >= 4, MONTH ( asof ) - 3, MONTH ( asof ) + 9 )\nVAR m = MAX ( dim_date[fiscal_month] )\nRETURN IF ( m <= cm, CALCULATE ( COUNTROWS ( fact_mine_incident ), USERELATIONSHIP ( fact_mine_incident[Effective_Date_SK], dim_date[Date_SK] ), REMOVEFILTERS ( dim_date ), dim_date[fiscal_year] = fy, dim_date[fiscal_month] <= m, dim_date[full_date] < asof ) )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP IN RT Last FY",
+          "dataType": "Double",
+          "expression": "VAR asof = TODAY ()\nVAR fy = IF ( MONTH ( asof ) >= 4, YEAR ( asof ), YEAR ( asof ) - 1 )\nVAR m = MAX ( dim_date[fiscal_month] )\nRETURN CALCULATE ( COUNTROWS ( fact_mine_incident ), USERELATIONSHIP ( fact_mine_incident[Effective_Date_SK], dim_date[Date_SK] ), REMOVEFILTERS ( dim_date ), dim_date[fiscal_year] = fy - 1, dim_date[fiscal_month] <= m )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP IN RT Note",
+          "dataType": "Text",
+          "expression": "VAR asof = TODAY ()\nVAR fy = IF ( MONTH ( asof ) >= 4, YEAR ( asof ), YEAR ( asof ) - 1 )\nVAR ly = CALCULATE ( COUNTROWS ( fact_mine_incident ), USERELATIONSHIP ( fact_mine_incident[Effective_Date_SK], dim_date[Date_SK] ), REMOVEFILTERS ( dim_date ), dim_date[fiscal_year] = fy - 1 )\nRETURN \"Last year ended March with \" & FORMAT ( ly, \"#,0\" ) & \" incidents.\""
+        },
+        {
+          "name": "MDP IN MM Axis Max",
+          "dataType": "Double",
+          "expression": "VAR mx = MAXX ( VALUES ( dim_date[fiscal_month_label] ), [Total incidents] )\nRETURN CEILING ( COALESCE ( mx, 10 ) * 1.15, 5 )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP IN K Inc Note",
+          "dataType": "Text",
+          "expression": "VAR c = [Incidents FYTD]\nVAR l = [Incidents Same Time Last FY]\nVAR p = DIVIDE ( c - l, l )\nRETURN IF ( ISBLANK ( p ), \"No comparison for last year\", FORMAT ( ABS ( p ), \"0%\" ) & IF ( p >= 0, \" more\", \" fewer\" ) & \" than \" & FORMAT ( l, \"#,0\" ) & \" last year\" )"
+        },
+        {
+          "name": "MDP IN K DO Note",
+          "dataType": "Text",
+          "expression": "VAR c = [DOs FYTD]\nVAR l = [DOs Same Time Last FY]\nVAR p = DIVIDE ( c - l, l )\nRETURN IF ( ISBLANK ( p ), \"No comparison for last year\", FORMAT ( ABS ( p ), \"0%\" ) & IF ( p >= 0, \" more\", \" fewer\" ) & \" than \" & FORMAT ( l, \"#,0\" ) & \" last year\" )"
+        },
+        {
+          "name": "MDP IN K Inj Note",
+          "dataType": "Text",
+          "expression": "VAR c = COALESCE ( [Injuries FYTD], 0 )\nVAR l = COALESCE ( [Injuries Same Time Last FY], 0 )\nVAR d = c - l\nRETURN IF ( d = 0, \"Same as\", FORMAT ( ABS ( d ), \"#,0\" ) & IF ( d > 0, \" more than\", \" fewer than\" ) ) & \" \" & FORMAT ( l, \"#,0\" ) & \" last year\""
+        },
+        {
+          "name": "MDP IN K R30 Note",
+          "dataType": "Text",
+          "expression": "VAR c = COALESCE ( [Incidents Rolling 30 Days], 0 )\nVAR l = COALESCE ( [Incidents Prior 30 Days], 0 )\nVAR d = c - l\nRETURN IF ( d = 0, \"Same as\", FORMAT ( ABS ( d ), \"#,0\" ) & IF ( d > 0, \" more than\", \" fewer than\" ) ) & \" the 30 days before\""
+        },
+        {
+          "name": "MDP IN K Fat Note",
+          "dataType": "Text",
+          "expression": "VAR l = COALESCE ( [Fatalities Same Time Last FY], 0 )\nVAR d = [Most Recent Fatality Date]\nRETURN FORMAT ( l, \"0\" ) & \" last year. Last: \" & IF ( ISBLANK ( d ), \"none\", FORMAT ( d, \"d mmm yyyy\" ) )"
+        },
+        {
+          "name": "MDP IN Fat Sub",
+          "dataType": "Text",
+          "expression": "VAR d = [Most Recent Fatality Date]\nRETURN IF ( ISBLANK ( d ), \"No fatalities recorded.\", \"None since \" & FORMAT ( d, \"d mmm yyyy\" ) & \". Medical sudden deaths are not counted here.\" )"
+        },
+        {
+          "name": "MDP IN Headline",
+          "dataType": "Text",
+          "expression": "VAR c = [Incidents FYTD]\nVAR l = [Incidents Same Time Last FY]\nVAR p = DIVIDE ( c - l, l )\nVAR f = COALESCE ( [Fatalities FYTD], 0 )\nRETURN FORMAT ( c, \"#,0\" ) & \" incidents so far this year\" & IF ( ISBLANK ( p ), \".\", \", \" & IF ( p >= 0, \"up \", \"down \" ) & FORMAT ( ABS ( p ), \"0%\" ) & \" on the same point last year.\" ) & IF ( f = 0, \" No one has died at a mine so far this year.\", \" \" & FORMAT ( f, \"0\" ) & IF ( f = 1, \" person has\", \" people have\" ) & \" died at a mine so far this year.\" )"
+        },
+        {
+          "name": "MDP IN Auto Month",
+          "dataType": "Double",
+          "expression": "VAR asof = TODAY ()\nVAR st = EOMONTH ( asof, -12 ) + 1\nVAR d0 = MIN ( dim_date[full_date] )\nVAR d1 = MAX ( dim_date[full_date] )\nRETURN IF ( d1 >= st && d0 <= asof, COALESCE ( CALCULATE ( COUNTROWS ( fact_mine_incident ), USERELATIONSHIP ( fact_mine_incident[Effective_Date_SK], dim_date[Date_SK] ), KEEPFILTERS ( dim_incident_category[mine_incident_category_code] = \"ASA\" ) ), 0 ) )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP IN Auto Avg",
+          "dataType": "Double",
+          "expression": "VAR asof = TODAY ()\nVAR st = EOMONTH ( asof, -12 ) + 1\nVAR d0 = MIN ( dim_date[full_date] )\nVAR d1 = MAX ( dim_date[full_date] )\nRETURN IF ( d1 >= st && d0 <= asof, CALCULATE ( COUNTROWS ( fact_mine_incident ), USERELATIONSHIP ( fact_mine_incident[Effective_Date_SK], dim_date[Date_SK] ), KEEPFILTERS ( dim_incident_category[mine_incident_category_code] = \"ASA\" ), REMOVEFILTERS ( dim_date ), dim_date[full_date] >= st, dim_date[full_date] <= EOMONTH ( asof, -1 ) ) / DATEDIFF ( st, EOMONTH ( asof, -1 ) + 1, MONTH ) )",
+          "formatString": "0.0"
+        },
+        {
+          "name": "MDP IN Auto Axis Max",
+          "dataType": "Double",
+          "expression": "VAR asof = TODAY ()\nVAR st = EOMONTH ( asof, -12 ) + 1\nVAR mx = MAXX ( FILTER ( VALUES ( dim_date[fiscal_month_label] ), CALCULATE ( MAX ( dim_date[full_date] ) ) >= st && CALCULATE ( MIN ( dim_date[full_date] ) ) <= asof ), CALCULATE ( COUNTROWS ( fact_mine_incident ), USERELATIONSHIP ( fact_mine_incident[Effective_Date_SK], dim_date[Date_SK] ), KEEPFILTERS ( dim_incident_category[mine_incident_category_code] = \"ASA\" ) ) )\nRETURN CEILING ( COALESCE ( mx, 4 ) * 1.25, 2 )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP IN Auto Note",
+          "dataType": "Text",
+          "expression": "VAR asof = TODAY ()\nVAR st = EOMONTH ( asof, -12 ) + 1\nVAR a = CALCULATE ( COUNTROWS ( fact_mine_incident ), USERELATIONSHIP ( fact_mine_incident[Effective_Date_SK], dim_date[Date_SK] ), KEEPFILTERS ( dim_incident_category[mine_incident_category_code] = \"ASA\" ), REMOVEFILTERS ( dim_date ), dim_date[full_date] >= st, dim_date[full_date] <= EOMONTH ( asof, -1 ) ) / DATEDIFF ( st, EOMONTH ( asof, -1 ) + 1, MONTH )\nRETURN \"Average \" & FORMAT ( a, \"0.0\" ) & \" a month over the full months. The current month runs to the as-of date.\""
+        },
+        {
+          "name": "MDP IN Major FYTD",
+          "dataType": "Double",
+          "expression": "CALCULATE ( [Incidents FYTD], dim_mine[major_mine_ind] = TRUE () )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP IN Regional FYTD",
+          "dataType": "Double",
+          "expression": "CALCULATE ( [Incidents FYTD], dim_mine[major_mine_ind] = FALSE () )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP IN Major Title",
+          "dataType": "Text",
+          "expression": "VAR t = [Incidents FYTD]\nVAR m = CALCULATE ( [Incidents FYTD], dim_mine[major_mine_ind] = TRUE () )\nRETURN \"Major mines carry \" & FORMAT ( DIVIDE ( m, t ), \"0%\" )"
+        },
+        {
+          "name": "MDP IN DR Headline",
+          "dataType": "Text",
+          "expression": "VAR t = TOPN ( 1, FILTER ( VALUES ( dim_incident_category[category_group] ), dim_incident_category[category_group] <> \"Uncategorised\" ), [Incidents FYTD], DESC )\nVAR g = MAXX ( t, dim_incident_category[category_group] )\nVAR n = MAXX ( t, [Incidents FYTD] )\nVAR tot = [Incidents FYTD]\nVAR maj = CALCULATE ( [Incidents FYTD], dim_mine[major_mine_ind] = TRUE () )\nRETURN g & \" is behind \" & FORMAT ( n, \"#,0\" ) & \" of this year's \" & FORMAT ( tot, \"#,0\" ) & \" incidents. Major mines report \" & FORMAT ( DIVIDE ( maj, tot ), \"0%\" ) & \" of them.\""
+        },
+        {
+          "name": "MDP IN Major Label",
+          "dataType": "Text",
+          "expression": "FORMAT ( CALCULATE ( [Incidents FYTD], dim_mine[major_mine_ind] = TRUE () ), \"#,0\" ) & \" at major mines\""
+        },
+        {
+          "name": "MDP IN Regional Label",
+          "dataType": "Text",
+          "expression": "FORMAT ( CALCULATE ( [Incidents FYTD], dim_mine[major_mine_ind] = FALSE () ), \"#,0\" ) & \" at regional mines\""
+        },
+        {
+          "name": "MDP IN WD Late",
+          "dataType": "Double",
+          "expression": "VAR asof = TODAY ()\nVAR fy = IF ( MONTH ( asof ) >= 4, YEAR ( asof ), YEAR ( asof ) - 1 )\nRETURN COALESCE ( CALCULATE ( COUNTROWS ( fact_mine_incident ), USERELATIONSHIP ( fact_mine_incident[Effective_Date_SK], dim_date[Date_SK] ), fact_mine_incident[is_late_report] = 1, REMOVEFILTERS ( dim_date ), dim_date[fiscal_year] = fy, dim_date[full_date] < asof ), 0 )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP IN WD Late Note",
+          "dataType": "Text",
+          "expression": "VAR asof = TODAY ()\nVAR fy = IF ( MONTH ( asof ) >= 4, YEAR ( asof ), YEAR ( asof ) - 1 )\nVAR t = CALCULATE ( COUNTROWS ( fact_mine_incident ), USERELATIONSHIP ( fact_mine_incident[Effective_Date_SK], dim_date[Date_SK] ), REMOVEFILTERS ( dim_date ), dim_date[fiscal_year] = fy, dim_date[full_date] < asof )\nRETURN FORMAT ( DIVIDE ( COALESCE ( CALCULATE ( COUNTROWS ( fact_mine_incident ), USERELATIONSHIP ( fact_mine_incident[Effective_Date_SK], dim_date[Date_SK] ), fact_mine_incident[is_late_report] = 1, REMOVEFILTERS ( dim_date ), dim_date[fiscal_year] = fy, dim_date[full_date] < asof ), 0 ), t ), \"0%\" ) & \" of this year’s incidents\""
+        },
+        {
+          "name": "MDP IN WD Owed",
+          "dataType": "Double",
+          "expression": "COALESCE ( CALCULATE ( COUNTROWS ( fact_mine_incident ), fact_mine_incident[status_description] = \"Awaiting Final Report\" ), 0 )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP IN WD Owed Note",
+          "dataType": "Text",
+          "expression": "\"All years. Waiting on the mine\""
+        },
+        {
+          "name": "MDP IN WD Owed60",
+          "dataType": "Double",
+          "expression": "COALESCE ( CALCULATE ( COUNTROWS ( fact_mine_incident ), fact_mine_incident[status_description] = \"Awaiting Final Report\", fact_mine_incident[effective_date] < TODAY () - 60 ), 0 )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP IN WD Owed60 Note",
+          "dataType": "Text",
+          "expression": "FORMAT ( DIVIDE ( CALCULATE ( COUNTROWS ( fact_mine_incident ), fact_mine_incident[status_description] = \"Awaiting Final Report\", fact_mine_incident[effective_date] < TODAY () - 60 ), CALCULATE ( COUNTROWS ( fact_mine_incident ), fact_mine_incident[status_description] = \"Awaiting Final Report\" ) ), \"0%\" ) & \" of the reports still owed\""
+        },
+        {
+          "name": "MDP IN WD Review",
+          "dataType": "Double",
+          "expression": "COALESCE ( CALCULATE ( COUNTROWS ( fact_mine_incident ), fact_mine_incident[status_description] = \"Under Review\" ), 0 )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP IN WD Review Note",
+          "dataType": "Text",
+          "expression": "\"All years. With the ministry\""
+        },
+        {
+          "name": "MDP IN WD Headline",
+          "dataType": "Text",
+          "expression": "VAR o = COALESCE ( CALCULATE ( COUNTROWS ( fact_mine_incident ), fact_mine_incident[status_description] = \"Awaiting Final Report\" ), 0 )\nVAR o60 = COALESCE ( CALCULATE ( COUNTROWS ( fact_mine_incident ), fact_mine_incident[status_description] = \"Awaiting Final Report\", fact_mine_incident[effective_date] < TODAY () - 60 ), 0 )\nRETURN FORMAT ( o, \"#,0\" ) & IF ( o = 1, \" investigation report is\", \" investigation reports are\" ) & \" still owed. \" & FORMAT ( o60, \"#,0\" ) & \" of them \" & IF ( o60 = 1, \"is\", \"are\" ) & \" past the 60-day mark.\""
+        },
+        {
+          "name": "MDP IN WD Inc Date",
+          "dataType": "Text",
+          "expression": "FORMAT ( MIN ( fact_mine_incident[effective_date] ), \"d mmm yyyy\" )"
+        },
+        {
+          "name": "MDP IN WD Days",
+          "dataType": "Double",
+          "expression": "VAR d = MIN ( fact_mine_incident[effective_date] )\nRETURN IF ( NOT ISBLANK ( d ), DATEDIFF ( d, TODAY (), DAY ) )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP IN FL Row",
+          "dataType": "Double",
+          "expression": "VAR asof = TODAY ()\nVAR fy = IF ( MONTH ( asof ) >= 4, YEAR ( asof ), YEAR ( asof ) - 1 )\nVAR st = DATE ( fy, 4, 1 )\nVAR ranged = ISFILTERED ( fact_mine_incident[incident_date] )\nVAR d = MIN ( fact_mine_incident[effective_date] )\nRETURN IF ( d < asof && ( ranged || d >= st ), 1 )",
+          "formatString": "0"
+        },
+        {
+          "name": "MDP IN FL Headline",
+          "dataType": "Text",
+          "expression": "VAR asof = TODAY ()\nVAR fy = IF ( MONTH ( asof ) >= 4, YEAR ( asof ), YEAR ( asof ) - 1 )\nVAR st = DATE ( fy, 4, 1 )\nVAR ranged = ISFILTERED ( fact_mine_incident[incident_date] )\nVAR n = COUNTROWS ( FILTER ( fact_mine_incident, fact_mine_incident[effective_date] < asof && ( ranged || fact_mine_incident[effective_date] >= st ) ) )\nRETURN FORMAT ( COALESCE ( n, 0 ), \"#,0\" ) & IF ( n = 1, \" incident\", \" incidents\" ) & IF ( ranged, \" in the dates you picked\", \" so far this year\" ) & IF ( ISFILTERED ( dim_mine ) || ISFILTERED ( fact_mine_incident[status_description] ) || ISFILTERED ( fact_mine_incident[determination_description] ) || ISCROSSFILTERED ( dim_incident_category ), \" that match the filters.\", \".\" )"
+        },
+        {
+          "name": "MDP IN L1 Head",
+          "dataType": "Text",
+          "expression": "VAR n = COALESCE ( [Incidents FYTD], 0 )\nRETURN FORMAT ( n, \"#,0\" ) & IF ( n = 1, \" incident\", \" incidents\" ) & \" so far this year\" & IF ( ISFILTERED ( dim_mine ) || ISFILTERED ( fact_mine_incident[status_description] ) || ISFILTERED ( fact_mine_incident[determination_description] ) || ISCROSSFILTERED ( dim_incident_category ), \" that match the filters.\", \".\" )"
+        },
+        {
+          "name": "MDP IN L2 Head",
+          "dataType": "Text",
+          "expression": "VAR n = COALESCE ( [Incidents Rolling 30 Days], 0 )\nRETURN FORMAT ( n, \"#,0\" ) & IF ( n = 1, \" incident\", \" incidents\" ) & \" in the last 30 days\" & IF ( ISFILTERED ( dim_mine ) || ISFILTERED ( fact_mine_incident[status_description] ) || ISFILTERED ( fact_mine_incident[determination_description] ) || ISCROSSFILTERED ( dim_incident_category ), \" that match the filters.\", \".\" )"
+        },
+        {
+          "name": "MDP IN L3 Head",
+          "dataType": "Text",
+          "expression": "VAR n = COALESCE ( [DOs FYTD], 0 )\nRETURN FORMAT ( n, \"#,0\" ) & IF ( n = 1, \" dangerous occurrence\", \" dangerous occurrences\" ) & \" so far this year\" & IF ( ISFILTERED ( dim_mine ) || ISFILTERED ( fact_mine_incident[status_description] ) || ISFILTERED ( fact_mine_incident[determination_description] ) || ISCROSSFILTERED ( dim_incident_category ), \" that match the filters.\", \".\" )"
+        },
+        {
+          "name": "MDP IN L4 Head",
+          "dataType": "Text",
+          "expression": "VAR p = COALESCE ( [Injuries FYTD], 0 )\nVAR i = COALESCE ( CALCULATE ( [Incidents FYTD], fact_mine_incident[number_of_injuries] > 0 ), 0 )\nRETURN FORMAT ( p, \"#,0\" ) & IF ( p = 1, \" person\", \" people\" ) & \" injured so far this year, across \" & FORMAT ( i, \"#,0\" ) & IF ( i = 1, \" incident\", \" incidents\" ) & IF ( ISFILTERED ( dim_mine ) || ISFILTERED ( fact_mine_incident[status_description] ) || ISFILTERED ( fact_mine_incident[determination_description] ) || ISCROSSFILTERED ( dim_incident_category ), \" that match the filters.\", \".\" )"
+        },
+        {
+          "name": "MDP IN L5 Head",
+          "dataType": "Text",
+          "expression": "VAR p = COALESCE ( [Fatalities FYTD], 0 )\nVAR d = [Most Recent Fatality Date]\nRETURN IF ( p = 0, \"No one has died at a mine so far this year.\" & IF ( ISBLANK ( d ), \"\", \" The last fatality was on \" & FORMAT ( d, \"d mmmm yyyy\" ) & \".\" ), FORMAT ( p, \"#,0\" ) & IF ( p = 1, \" person has\", \" people have\" ) & \" died at a mine so far this year\" & IF ( ISFILTERED ( dim_mine ) || ISFILTERED ( fact_mine_incident[status_description] ) || ISFILTERED ( fact_mine_incident[determination_description] ) || ISCROSSFILTERED ( dim_incident_category ), \" that match the filters.\", \".\" ) )"
+        },
+        {
+          "name": "MDP IN PF Title",
+          "dataType": "Text",
+          "expression": "VAR incId = MAX ( fact_mine_incident[mine_incident_id] )\nRETURN IF ( ISBLANK ( incId ), \"Pick an incident from a list to see it here.\", \"Incident \" & FORMAT ( incId, \"0\" ) & \" at \" & MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_name] ) ) )"
+        },
+        {
+          "name": "MDP IN PF Sub",
+          "dataType": "Text",
+          "expression": "VAR r = MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_region_desc] ) )\nVAR mj = MAXX ( fact_mine_incident, IF ( RELATED ( dim_mine[major_mine_ind] ), 1, 0 ) )\nRETURN r & \" region   ·   \" & IF ( mj = 1, \"Major mine\", \"Regional mine\" ) & \"   ·   Effective \" & FORMAT ( MAX ( fact_mine_incident[effective_date] ), \"d mmm yyyy\" )"
+        },
+        {
+          "name": "MDP IN PF Det",
+          "dataType": "Text",
+          "expression": "MAX ( fact_mine_incident[determination_description] )"
+        },
+        {
+          "name": "MDP IN PF Status",
+          "dataType": "Text",
+          "expression": "MAX ( fact_mine_incident[status_description] )"
+        },
+        {
+          "name": "MDP IN PF Inj",
+          "dataType": "Text",
+          "expression": "FORMAT ( COALESCE ( SUM ( fact_mine_incident[number_of_injuries] ), 0 ), \"0\" )"
+        },
+        {
+          "name": "MDP IN PF Fat",
+          "dataType": "Text",
+          "expression": "FORMAT ( COALESCE ( SUM ( fact_mine_incident[number_of_fatalities] ), 0 ), \"0\" )"
+        },
+        {
+          "name": "MDP IN PF D Inc",
+          "dataType": "Text",
+          "expression": "FORMAT ( MAX ( fact_mine_incident[incident_date] ), \"d mmm yyyy\" )"
+        },
+        {
+          "name": "MDP IN PF D Rep",
+          "dataType": "Text",
+          "expression": "VAR i = MAX ( fact_mine_incident[incident_date] )\nVAR r = MAX ( fact_mine_incident[reported_date] )\nVAR d = DATEDIFF ( i, r, DAY )\nVAR late = MAX ( fact_mine_incident[is_late_report] )\nRETURN FORMAT ( r, \"d mmm yyyy\" ) & \"   ·   \" & IF ( d <= 0, \"same day\", FORMAT ( d, \"0\" ) & IF ( d = 1, \" day later\", \" days later\" ) ) & IF ( late = 1, \"   ·   flagged as late\", \"\" )"
+        },
+        {
+          "name": "MDP IN PF D Eff",
+          "dataType": "Text",
+          "expression": "FORMAT ( MAX ( fact_mine_incident[effective_date] ), \"d mmm yyyy\" )"
+        },
+        {
+          "name": "MDP IN PF D Due",
+          "dataType": "Text",
+          "expression": "VAR due = MAX ( fact_mine_incident[effective_date] ) + 60\nVAR st = MAX ( fact_mine_incident[status_description] )\nVAR od = DATEDIFF ( due, TODAY (), DAY )\nRETURN FORMAT ( due, \"d mmm yyyy\" ) & IF ( st = \"Awaiting Final Report\" && od > 0, \"   ·   overdue by \" & FORMAT ( od, \"#,0\" ) & IF ( od = 1, \" day\", \" days\" ), IF ( st = \"Awaiting Final Report\", \"   ·   not yet due\", \"\" ) )"
+        },
+        {
+          "name": "MDP IN PF D Since",
+          "dataType": "Text",
+          "expression": "FORMAT ( DATEDIFF ( MAX ( fact_mine_incident[incident_date] ), TODAY (), DAY ), \"#,0\" ) & \" days\""
+        },
+        {
+          "name": "MDP IN PF Cat N",
+          "dataType": "Double",
+          "expression": "COUNTROWS ( bridge_incident_category )",
+          "formatString": "0"
+        },
+        {
+          "name": "MDP IN PF Mine",
+          "dataType": "Text",
+          "expression": "VAR nm = MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_name] ) )\nVAR i = CALCULATE ( [Incidents FYTD], REMOVEFILTERS ( fact_mine_incident ), dim_mine[mine_name] = nm )\nVAR d = CALCULATE ( [DOs FYTD], REMOVEFILTERS ( fact_mine_incident ), dim_mine[mine_name] = nm )\nVAR p = CALCULATE ( [Injuries FYTD], REMOVEFILTERS ( fact_mine_incident ), dim_mine[mine_name] = nm )\nVAR o = CALCULATE ( COUNTROWS ( fact_mine_incident ), REMOVEFILTERS ( fact_mine_incident ), dim_mine[mine_name] = nm, fact_mine_incident[status_description] = \"Awaiting Final Report\" )\nRETURN nm & \" has reported \" & FORMAT ( COALESCE ( i, 0 ), \"#,0\" ) & IF ( i = 1, \" incident\", \" incidents\" ) & \" this year, \" & FORMAT ( COALESCE ( d, 0 ), \"#,0\" ) & \" of them dangerous occurrences, with \" & FORMAT ( COALESCE ( p, 0 ), \"#,0\" ) & IF ( p = 1, \" person\", \" people\" ) & \" injured. It still owes \" & FORMAT ( COALESCE ( o, 0 ), \"#,0\" ) & IF ( o = 1, \" final investigation report\", \" final investigation reports\" ) & \", across all years.\""
+        },
+        {
+          "name": "MDP IN AsOf All",
+          "dataType": "Text",
+          "expression": "CALCULATE ( [Data As Of Label], REMOVEFILTERS ( fact_mine_incident ) )"
+        },
+        {
+          "name": "MDP IN PF Chip",
+          "dataType": "Text",
+          "expression": "VAR nm = CALCULATE ( MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_name] ) ), REMOVEFILTERS ( dim_date ) )\nVAR st = CALCULATE ( MAX ( fact_mine_incident[status_description] ), REMOVEFILTERS ( dim_date ) )\nVAR eff = CALCULATE ( MAX ( fact_mine_incident[effective_date] ), REMOVEFILTERS ( dim_date ) )\nVAR due = eff + 60\nVAR od = DATEDIFF ( due, TODAY (), DAY )\nVAR awaiting = st = \"Awaiting Final Report\"\nRETURN \"Incident: \" & nm & \"   ·   \" & FORMAT ( CALCULATE ( MAX ( fact_mine_incident[incident_date] ), REMOVEFILTERS ( dim_date ) ), \"d mmm yyyy\" )"
+        },
+        {
+          "name": "MDP IN PF Head",
+          "dataType": "Text",
+          "expression": "VAR nm = CALCULATE ( MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_name] ) ), REMOVEFILTERS ( dim_date ) )\nVAR st = CALCULATE ( MAX ( fact_mine_incident[status_description] ), REMOVEFILTERS ( dim_date ) )\nVAR eff = CALCULATE ( MAX ( fact_mine_incident[effective_date] ), REMOVEFILTERS ( dim_date ) )\nVAR due = eff + 60\nVAR od = DATEDIFF ( due, TODAY (), DAY )\nVAR awaiting = st = \"Awaiting Final Report\"\nRETURN IF ( ISBLANK ( nm ), \"Pick an incident from a list to see it here.\", IF ( awaiting, IF ( od > 0, nm & IF ( RIGHT ( nm, 1 ) = \"s\", \"’\", \"’s\" ) & \" investigation report is \" & FORMAT ( od, \"#,0\" ) & IF ( od = 1, \" day\", \" days\" ) & \" overdue. It was due on \" & FORMAT ( due, \"d mmmm yyyy\" ) & \".\", nm & IF ( RIGHT ( nm, 1 ) = \"s\", \"’\", \"’s\" ) & \" investigation report is due on \" & FORMAT ( due, \"d mmmm yyyy\" ) & \", in \" & FORMAT ( -od, \"#,0\" ) & IF ( -od = 1, \" day.\", \" days.\" ) ), nm & IF ( RIGHT ( nm, 1 ) = \"s\", \"’\", \"’s\" ) & \" incident is at “\" & st & \"”.\" ) )"
+        },
+        {
+          "name": "MDP IN PF Sub2",
+          "dataType": "Text",
+          "expression": "VAR c = CALCULATE ( CONCATENATEX ( VALUES ( bridge_incident_category[mine_incident_category_code] ), LOOKUPVALUE ( dim_incident_category[category_description], dim_incident_category[mine_incident_category_code], bridge_incident_category[mine_incident_category_code] ), \", \" ), REMOVEFILTERS ( dim_date ) )\nVAR inj = CALCULATE ( SUM ( fact_mine_incident[number_of_injuries] ), REMOVEFILTERS ( dim_date ) )\nVAR fat = CALCULATE ( SUM ( fact_mine_incident[number_of_fatalities] ), REMOVEFILTERS ( dim_date ) )\nVAR i = CALCULATE ( MAX ( fact_mine_incident[incident_date] ), REMOVEFILTERS ( dim_date ) )\nVAR r = CALCULATE ( MAX ( fact_mine_incident[reported_date] ), REMOVEFILTERS ( dim_date ) )\nVAR d = DATEDIFF ( i, r, DAY )\nVAR late = CALCULATE ( MAX ( fact_mine_incident[is_late_report] ), REMOVEFILTERS ( dim_date ) )\nRETURN COALESCE ( c, \"Uncategorised\" ) & \" on \" & FORMAT ( i, \"d mmmm yyyy\" ) & \", \" & IF ( COALESCE ( fat, 0 ) > 0, FORMAT ( fat, \"0\" ) & IF ( fat = 1, \" death\", \" deaths\" ), IF ( COALESCE ( inj, 0 ) > 0, FORMAT ( inj, \"0\" ) & IF ( inj = 1, \" person injured\", \" people injured\" ), \"with no injury\" ) ) & \". Reported \" & IF ( d <= 0, \"the same day\", FORMAT ( d, \"0\" ) & IF ( d = 1, \" day later\", \" days later\" ) ) & IF ( late = 1, \" and flagged as late.\", \".\" )"
+        },
+        {
+          "name": "MDP IN PF V Mine",
+          "dataType": "Text",
+          "expression": "CALCULATE ( MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_name] ) ), REMOVEFILTERS ( dim_date ) )"
+        },
+        {
+          "name": "MDP IN PF V Type",
+          "dataType": "Text",
+          "expression": "IF ( CALCULATE ( MAXX ( fact_mine_incident, IF ( RELATED ( dim_mine[major_mine_ind] ), 1, 0 ) ), REMOVEFILTERS ( dim_date ) ) = 1, \"Major mine\", \"Regional mine\" )"
+        },
+        {
+          "name": "MDP IN PF V Region",
+          "dataType": "Text",
+          "expression": "CALCULATE ( MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_region_desc] ) ), REMOVEFILTERS ( dim_date ) )"
+        },
+        {
+          "name": "MDP IN PF V Cat",
+          "dataType": "Text",
+          "expression": "CALCULATE ( CONCATENATEX ( VALUES ( bridge_incident_category[mine_incident_category_code] ), LOOKUPVALUE ( dim_incident_category[category_description], dim_incident_category[mine_incident_category_code], bridge_incident_category[mine_incident_category_code] ), \", \" ), REMOVEFILTERS ( dim_date ) )"
+        },
+        {
+          "name": "MDP IN PF V Harm",
+          "dataType": "Text",
+          "expression": "VAR inj = COALESCE ( CALCULATE ( SUM ( fact_mine_incident[number_of_injuries] ), REMOVEFILTERS ( dim_date ) ), 0 )\nVAR fat = COALESCE ( CALCULATE ( SUM ( fact_mine_incident[number_of_fatalities] ), REMOVEFILTERS ( dim_date ) ), 0 )\nRETURN IF ( inj + fat = 0, \"No injury\", FORMAT ( inj, \"0\" ) & IF ( inj = 1, \" person injured\", \" people injured\" ) & IF ( fat > 0, \", \" & FORMAT ( fat, \"0\" ) & IF ( fat = 1, \" death\", \" deaths\" ), \"\" ) )"
+        },
+        {
+          "name": "MDP IN PF V Due",
+          "dataType": "Text",
+          "expression": "VAR nm = CALCULATE ( MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_name] ) ), REMOVEFILTERS ( dim_date ) )\nVAR st = CALCULATE ( MAX ( fact_mine_incident[status_description] ), REMOVEFILTERS ( dim_date ) )\nVAR eff = CALCULATE ( MAX ( fact_mine_incident[effective_date] ), REMOVEFILTERS ( dim_date ) )\nVAR due = eff + 60\nVAR od = DATEDIFF ( due, TODAY (), DAY )\nVAR awaiting = st = \"Awaiting Final Report\"\nRETURN FORMAT ( due, \"d mmmm yyyy\" )"
+        },
+        {
+          "name": "MDP IN PF V Open",
+          "dataType": "Text",
+          "expression": "VAR i = CALCULATE ( MAX ( fact_mine_incident[incident_date] ), REMOVEFILTERS ( dim_date ) )\nRETURN FORMAT ( DATEDIFF ( i, TODAY (), DAY ), \"#,0\" ) & \", to \" & FORMAT ( TODAY (), \"d mmmm yyyy\" )"
+        },
+        {
+          "name": "MDP IN PF Pill",
+          "dataType": "Text",
+          "expression": "VAR nm = CALCULATE ( MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_name] ) ), REMOVEFILTERS ( dim_date ) )\nVAR st = CALCULATE ( MAX ( fact_mine_incident[status_description] ), REMOVEFILTERS ( dim_date ) )\nVAR eff = CALCULATE ( MAX ( fact_mine_incident[effective_date] ), REMOVEFILTERS ( dim_date ) )\nVAR due = eff + 60\nVAR od = DATEDIFF ( due, TODAY (), DAY )\nVAR awaiting = st = \"Awaiting Final Report\"\nRETURN IF ( awaiting && od > 0, \"Overdue\", IF ( awaiting, \"Not yet due\", st ) )"
+        },
+        {
+          "name": "MDP IN PF Pill Fg",
+          "dataType": "Text",
+          "expression": "VAR nm = CALCULATE ( MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_name] ) ), REMOVEFILTERS ( dim_date ) )\nVAR st = CALCULATE ( MAX ( fact_mine_incident[status_description] ), REMOVEFILTERS ( dim_date ) )\nVAR eff = CALCULATE ( MAX ( fact_mine_incident[effective_date] ), REMOVEFILTERS ( dim_date ) )\nVAR due = eff + 60\nVAR od = DATEDIFF ( due, TODAY (), DAY )\nVAR awaiting = st = \"Awaiting Final Report\"\nRETURN IF ( awaiting && od > 0, \"#B02929\", IF ( awaiting, \"#8A5A00\", \"#003366\" ) )"
+        },
+        {
+          "name": "MDP IN PF Pill Bg",
+          "dataType": "Text",
+          "expression": "VAR nm = CALCULATE ( MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_name] ) ), REMOVEFILTERS ( dim_date ) )\nVAR st = CALCULATE ( MAX ( fact_mine_incident[status_description] ), REMOVEFILTERS ( dim_date ) )\nVAR eff = CALCULATE ( MAX ( fact_mine_incident[effective_date] ), REMOVEFILTERS ( dim_date ) )\nVAR due = eff + 60\nVAR od = DATEDIFF ( due, TODAY (), DAY )\nVAR awaiting = st = \"Awaiting Final Report\"\nRETURN IF ( awaiting && od > 0, \"#FBE3E3\", IF ( awaiting, \"#FFF4E0\", \"#EAF1F9\" ) )"
+        },
+        {
+          "name": "MDP IN PF Clk Win",
+          "dataType": "Double",
+          "expression": "VAR nm = CALCULATE ( MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_name] ) ), REMOVEFILTERS ( dim_date ) )\nVAR st = CALCULATE ( MAX ( fact_mine_incident[status_description] ), REMOVEFILTERS ( dim_date ) )\nVAR eff = CALCULATE ( MAX ( fact_mine_incident[effective_date] ), REMOVEFILTERS ( dim_date ) )\nVAR due = eff + 60\nVAR od = DATEDIFF ( due, TODAY (), DAY )\nVAR awaiting = st = \"Awaiting Final Report\"\nVAR openDays = DATEDIFF ( eff, TODAY (), DAY )\nRETURN IF ( NOT ISBLANK ( eff ), MIN ( openDays, 60 ) )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP IN PF Clk Over",
+          "dataType": "Double",
+          "expression": "VAR nm = CALCULATE ( MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_name] ) ), REMOVEFILTERS ( dim_date ) )\nVAR st = CALCULATE ( MAX ( fact_mine_incident[status_description] ), REMOVEFILTERS ( dim_date ) )\nVAR eff = CALCULATE ( MAX ( fact_mine_incident[effective_date] ), REMOVEFILTERS ( dim_date ) )\nVAR due = eff + 60\nVAR od = DATEDIFF ( due, TODAY (), DAY )\nVAR awaiting = st = \"Awaiting Final Report\"\nRETURN IF ( awaiting && od > 0, od )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP IN PF Clk Line",
+          "dataType": "Text",
+          "expression": "VAR nm = CALCULATE ( MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_name] ) ), REMOVEFILTERS ( dim_date ) )\nVAR st = CALCULATE ( MAX ( fact_mine_incident[status_description] ), REMOVEFILTERS ( dim_date ) )\nVAR eff = CALCULATE ( MAX ( fact_mine_incident[effective_date] ), REMOVEFILTERS ( dim_date ) )\nVAR due = eff + 60\nVAR od = DATEDIFF ( due, TODAY (), DAY )\nVAR awaiting = st = \"Awaiting Final Report\"\nRETURN \"Clock starts \" & FORMAT ( eff, \"d mmm yyyy\" ) & \"    →    Report due \" & FORMAT ( due, \"d mmm yyyy\" ) & \"    →    Today \" & FORMAT ( TODAY (), \"d mmm yyyy\" )"
+        },
+        {
+          "name": "MDP IN PF Clk Note",
+          "dataType": "Text",
+          "expression": "VAR nm = CALCULATE ( MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_name] ) ), REMOVEFILTERS ( dim_date ) )\nVAR st = CALCULATE ( MAX ( fact_mine_incident[status_description] ), REMOVEFILTERS ( dim_date ) )\nVAR eff = CALCULATE ( MAX ( fact_mine_incident[effective_date] ), REMOVEFILTERS ( dim_date ) )\nVAR due = eff + 60\nVAR od = DATEDIFF ( due, TODAY (), DAY )\nVAR awaiting = st = \"Awaiting Final Report\"\nRETURN IF ( awaiting && od > 0, \"The report is \" & FORMAT ( od, \"#,0\" ) & \" days past the 60-day window.\", IF ( awaiting, \"The 60-day window is still running.\", IF ( st IN { \"Final Report Submitted\", \"Under Review\", \"Closed\" }, \"The mine has sent its report, so this clock has stopped.\", \"The final report is not recorded as sent yet. Status: \" & st & \".\" ) ) )"
+        },
+        {
+          "name": "MDP IN PF Owed Title",
+          "dataType": "Text",
+          "expression": "\"Also owed by \" & CALCULATE ( MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_name] ) ), REMOVEFILTERS ( dim_date ) )"
+        },
+        {
+          "name": "MDP IN PF Owed Sub",
+          "dataType": "Text",
+          "expression": "VAR nm = CALCULATE ( MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_name] ) ), REMOVEFILTERS ( dim_date ) )\nVAR o = CALCULATE ( COUNTROWS ( fact_mine_incident ), REMOVEFILTERS ( fact_mine_incident ), dim_mine[mine_name] = nm, fact_mine_incident[status_description] = \"Awaiting Final Report\" )\nVAR i = CALCULATE ( [Incidents FYTD], REMOVEFILTERS ( fact_mine_incident ), REMOVEFILTERS ( dim_date ), dim_mine[mine_name] = nm )\nRETURN nm & \" still owes \" & FORMAT ( COALESCE ( o, 0 ), \"#,0\" ) & IF ( o = 1, \" final investigation report\", \" final investigation reports\" ) & \" across all years, and has reported \" & FORMAT ( COALESCE ( i, 0 ), \"#,0\" ) & IF ( i = 1, \" incident\", \" incidents\" ) & \" this year.\""
+        },
+        {
+          "name": "MDP IN PF Owed N",
+          "dataType": "Double",
+          "expression": "VAR nm = CALCULATE ( MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_name] ) ), REMOVEFILTERS ( dim_date ) )\nRETURN CALCULATE ( COUNTROWS ( fact_mine_incident ), REMOVEFILTERS ( fact_mine_incident[mine_incident_id] ), dim_mine[mine_name] = nm, fact_mine_incident[status_description] = \"Awaiting Final Report\" )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP IN PF Owed Cat",
+          "dataType": "Text",
+          "expression": "VAR nm = CALCULATE ( MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_name] ) ), REMOVEFILTERS ( dim_date ) )\nRETURN CALCULATE ( CONCATENATEX ( VALUES ( bridge_incident_category[mine_incident_category_code] ), LOOKUPVALUE ( dim_incident_category[category_description], dim_incident_category[mine_incident_category_code], bridge_incident_category[mine_incident_category_code] ), \", \" ), REMOVEFILTERS ( fact_mine_incident[mine_incident_id] ), dim_mine[mine_name] = nm, fact_mine_incident[status_description] = \"Awaiting Final Report\" )"
+        },
+        {
+          "name": "MDP IN PF Owed Days",
+          "dataType": "Double",
+          "expression": "VAR nm = CALCULATE ( MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_name] ) ), REMOVEFILTERS ( dim_date ) )\nVAR e = CALCULATE ( MIN ( fact_mine_incident[effective_date] ), REMOVEFILTERS ( fact_mine_incident[mine_incident_id] ), dim_mine[mine_name] = nm, fact_mine_incident[status_description] = \"Awaiting Final Report\" )\nRETURN IF ( NOT ISBLANK ( e ), DATEDIFF ( e, TODAY (), DAY ) )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP IN PF Owed St",
+          "dataType": "Text",
+          "expression": "VAR nm = CALCULATE ( MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_name] ) ), REMOVEFILTERS ( dim_date ) )\nVAR e = CALCULATE ( MIN ( fact_mine_incident[effective_date] ), REMOVEFILTERS ( fact_mine_incident[mine_incident_id] ), dim_mine[mine_name] = nm, fact_mine_incident[status_description] = \"Awaiting Final Report\" )\nRETURN IF ( ISBLANK ( e ), BLANK (), IF ( DATEDIFF ( e + 60, TODAY (), DAY ) > 0, \"Overdue\", \"Not yet due\" ) )"
+        },
+        {
+          "name": "MDP IN PF Owed Bg",
+          "dataType": "Text",
+          "expression": "VAR thisId = CALCULATE ( MAX ( fact_mine_incident[mine_incident_id] ), REMOVEFILTERS ( dim_date ) )\nVAR hit = CALCULATE ( COUNTROWS ( fact_mine_incident ), fact_mine_incident[mine_incident_id] = thisId )\nRETURN IF ( hit > 0, \"#EAF1F9\", \"#FFFFFF\" )"
+        },
+        {
+          "name": "MDP IN PF Owed Date",
+          "dataType": "Text",
+          "expression": "VAR nm = CALCULATE ( MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_name] ) ), REMOVEFILTERS ( dim_date ) )\nVAR d = CALCULATE ( MIN ( fact_mine_incident[reported_date] ), REMOVEFILTERS ( fact_mine_incident[mine_incident_id] ), dim_mine[mine_name] = nm, fact_mine_incident[status_description] = \"Awaiting Final Report\" )\nRETURN FORMAT ( d, \"d mmm yyyy\" )"
+        },
+        {
+          "name": "MDP IN PF Pill Solid",
+          "dataType": "Text",
+          "expression": "VAR nm = CALCULATE ( MAXX ( fact_mine_incident, RELATED ( dim_mine[mine_name] ) ), REMOVEFILTERS ( dim_date ) )\nVAR st = CALCULATE ( MAX ( fact_mine_incident[status_description] ), REMOVEFILTERS ( dim_date ) )\nVAR eff = CALCULATE ( MAX ( fact_mine_incident[effective_date] ), REMOVEFILTERS ( dim_date ) )\nVAR due = eff + 60\nVAR od = DATEDIFF ( due, TODAY (), DAY )\nVAR awaiting = st = \"Awaiting Final Report\"\nRETURN IF ( awaiting && od > 0, \"#B02929\", IF ( awaiting, \"#C08A00\", \"#003366\" ) )"
+        }
+      ]
+    }
+  ]
+}
