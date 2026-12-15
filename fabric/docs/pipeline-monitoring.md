@@ -7,7 +7,7 @@ rest of `fabric/items/` by `.github/workflows/fabric.yml`.
 |------|------|
 | Semantic model | `fabric/items/semantic-models/Pipeline Monitoring Semantic Model.SemanticModel` |
 | Report | `fabric/items/reports/Pipeline Monitoring Report.Report` (open `Pipeline Monitoring Report.pbip` in Desktop) |
-| Post-publish setup | `fabric/configure_monitoring.py` |
+| One-time setup helper (run by hand) | `fabric/configure_monitoring.py` |
 
 ## Data
 
@@ -52,28 +52,33 @@ counts distinct `target_schema/target_table`; *data sources processed* counts di
 
 ## Deployment
 
-Merging to `dev` (then `test`, `main`) publishes both items through `fabric.yml`, the same
-as every other report. Then the **Configure Pipeline Monitoring model** step runs
-`configure_monitoring.py`, which:
+Deployment uses the existing `fabric.yml` workflow and `fabric/deploy.py`, unchanged.
+Merging to `dev` (then `test`, `main`) publishes the model and the report, the same as
+every other report.
 
-1. binds the model to the warehouse's shareable cloud connection, if the GitHub
-   environment variable `WAREHOUSE_CONNECTION_ID` is set (the same GUID as
-   `TF_VAR_WAREHOUSE_CONNECTION_ID`; Manage connections and gateways → the warehouse
-   connection);
-2. schedules refreshes daily at 09:00, 12:00 and 18:00 Pacific (pipelines run 08:00 and
-   17:00);
-3. starts a refresh.
+### One-time setup per workspace
 
-The step is best effort and never fails the deployment; it prints a warning instead.
+The model is in Import mode, so it shows no data until it has credentials and a refresh.
+After the first publish to each workspace, do one of the following.
 
-### One-time setup per environment
+**With the script.** Set these environment variables, then run
+`python fabric/configure_monitoring.py` (needs `requests` and `azure-identity`):
 
-- Add the `WAREHOUSE_CONNECTION_ID` variable to the `dev`, `test` and `prod` GitHub
-  environments. The deployment service principal must be a user of that connection.
-- If binding fails (warning in the job log), do it once in the workspace: model
-  **Settings → Gateway and cloud connections**, map the SQL source to the warehouse
-  connection (or **Data source credentials → Edit → OAuth2**), then re-run the workflow
-  so the schedule and refresh are applied.
+| Variable | Value |
+|----------|-------|
+| `FABRIC_WORKSPACE_ID` | target workspace GUID |
+| `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` | the deployment service principal, which must be a user of the warehouse connection |
+| `MONITOR_CONNECTION_ID` | GUID of the warehouse connection (Manage connections and gateways) |
+
+It binds the model to the warehouse connection, schedules refreshes daily at 09:00, 12:00
+and 18:00 Pacific (pipelines run 08:00 and 17:00), and starts a refresh. If a step fails it
+prints a warning and still exits 0, so read the output.
+
+**By hand, in the workspace.**
+
+1. Model **Settings → Gateway and cloud connections**: map the SQL source to the warehouse
+   connection (or **Data source credentials → Edit → OAuth2**).
+2. **Scheduled refresh**: add the times above, then refresh the model once.
 
 ## Editing
 
