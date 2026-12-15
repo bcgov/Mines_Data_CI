@@ -40,7 +40,6 @@ on:
       - 'fabric/items/**'
       - 'fabric/parameter.yml.tpl'
       - 'fabric/deploy.py'
-      - 'fabric/configure_monitoring.py'
       - '.github/workflows/fabric.yml'
 
 permissions:
@@ -219,20 +218,6 @@ jobs:
           FABRIC_ITEMS_DIR:    ${{ env.ITEMS_DIR }}
           UNPUBLISH_ORPHANS:   ${{ github.event.inputs.unpublish_orphans || 'false' }}
         run: python fabric/deploy.py
-
-      # Import-mode Pipeline Monitoring model: bind credentials, set the
-      # refresh schedule, start a refresh. Best effort, never fails the job.
-      # vars.WAREHOUSE_CONNECTION_ID is the per-environment GUID of the
-      # warehouse connection (see build/artifacts/warehouse_connection.tf).
-      - name: Configure Pipeline Monitoring model
-        continue-on-error: true
-        env:
-          AZURE_TENANT_ID:       ${{ vars.ARM_TENANT_ID }}
-          AZURE_CLIENT_ID:       ${{ vars.ARM_CLIENT_ID }}
-          AZURE_CLIENT_SECRET:   ${{ secrets.ARM_CLIENT_SECRET }}
-          FABRIC_WORKSPACE_ID:   ${{ steps.fabric.outputs.workspace_id }}
-          MONITOR_CONNECTION_ID: ${{ vars.WAREHOUSE_CONNECTION_ID }}
-        run: python fabric/configure_monitoring.py
 
       - name: Cleanup generated files
         if: always()
