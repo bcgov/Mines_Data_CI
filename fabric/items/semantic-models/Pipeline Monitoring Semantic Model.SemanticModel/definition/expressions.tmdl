@@ -1,0 +1,20 @@
+/// SQL connection string of the workspace (shared by the lakehouse SQL endpoint and the warehouse).
+/// Rewritten per environment by fabric/parameter.yml.tpl (SQL_ENDPOINT_HOST_LOWER).
+/// Lower case on purpose: it must match the warehouse connection that configure_monitoring.py binds the model to.
+expression SqlEndpoint = "abjnw3ynhwfevmbw2nuf4nm23q-oa7furyomgxetpsu3uwdcftvgu.datawarehouse.fabric.microsoft.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 089b2ede-81a2-5fed-9726-3d6b833588ad
+
+	annotation PBI_ResultType = Text
+
+/// Warehouse that holds app.pipeline_log and app.pipeline_control.
+/// Rewritten per environment by fabric/parameter.yml.tpl (WAREHOUSE_NAME).
+expression WarehouseName = "mcm-mdp-fabwh1-dev" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: afb2c742-6989-5ab0-b352-f316e6688a77
+
+	annotation PBI_ResultType = Text
+
+/// How many days of app.pipeline_log to import.
+expression HistoryDays = 180 meta [IsParameterQuery=true, Type="Number", IsParameterQueryRequired=true]
+	lineageTag: decb2bbd-9c9f-5bc4-abcf-2fda58824f59
+
+	annotation PBI_ResultType = Number

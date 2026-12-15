@@ -1,0 +1,86 @@
+table Date
+	dataCategory: Time
+	lineageTag: 1cad8cdc-051f-58d6-87f8-a2aa2fe9492b
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: d0a33085-3bfc-5f43-9a07-29fb1f5b6b15
+		summarizeBy: none
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 42b8d89d-0c9a-5dec-9bb6-2253422792f7
+		summarizeBy: none
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: 267030e2-492f-577d-bda9-ac07f938b211
+		summarizeBy: none
+		sourceColumn: [Month]
+		sortByColumn: 'Month Start'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 3bfa6c72-dcd2-577e-a6e4-a6c7bf75673b
+		summarizeBy: none
+		sourceColumn: [Month Start]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Week Start'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: ea3b1808-e3f9-5982-8a73-cd9a06ac29a8
+		summarizeBy: none
+		sourceColumn: [Week Start]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Weekday
+		dataType: string
+		lineageTag: 216930db-1616-58b7-bcd9-0d326852ea21
+		summarizeBy: none
+		sourceColumn: [Weekday]
+		sortByColumn: 'Weekday No'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Weekday No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ea9fcb82-b6ff-570a-8e3f-f799dbe5783f
+		summarizeBy: none
+		sourceColumn: [Weekday No]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Date = calculated
+		mode: import
+		source =
+				VAR _first = MIN ( 'Pipeline Log'[run_date] )
+				VAR _start = IF ( ISBLANK ( _first ), TODAY () - 30, _first )
+				RETURN
+				    ADDCOLUMNS (
+				        CALENDAR ( _start, TODAY () ),
+				        "Year", YEAR ( [Date] ),
+				        "Month", FORMAT ( [Date], "yyyy-mm" ),
+				        "Month Start", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
+				        "Week Start", [Date] - WEEKDAY ( [Date], 3 ),
+				        "Weekday", FORMAT ( [Date], "ddd" ),
+				        "Weekday No", WEEKDAY ( [Date], 2 )
+				    )
+
+	annotation PBI_Id = 566ceee8b71354c18dd27dacc944007b
