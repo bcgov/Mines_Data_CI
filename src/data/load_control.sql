@@ -1252,8 +1252,8 @@ EXEC [app].[usp_upsert_pipeline_control]
     @target_table = 'user_version',
     @source_query_template = 'SELECT *
 FROM public.user_version
-WHERE update_timestamp >= @from_date
-  AND update_timestamp < @to_date',
+WHERE update_timestamp >= ''@from_date''
+  AND update_timestamp < ''@to_date''',
     @watermark_column = 'update_timestamp',
     @primary_key = 'sub',
     @load_type = 'INCREMENTAL',
@@ -4989,12 +4989,42 @@ EXEC [app].[usp_upsert_pipeline_control]
     @priority = 100,
     @dependency_on = NULL;
 GO
--- MTA.MTA_APPLICATION: switched off. The copy fails with 'Invalid Decimal Precision or Scale' (TENURE_NUMBER_ID is an Oracle NUMBER with no precision).
--- Re-add the upsert for this table once the pipeline can load it.
+-- MTA.MTA_APPLICATION: applications for the MTO Executive Summary.
+-- Every column that could be an Oracle NUMBER is read as text. A NUMBER with no
+-- precision reaches the parquet writer as (38,127) and the copy fails with
+-- 'Invalid Decimal Precision or Scale'. CAST(... AS NUMBER(38,0)) does not help.
+-- Switch the existing row back on first, so the upsert updates it instead of adding a second one.
 UPDATE [app].[pipeline_control]
-SET [is_active] = 0
+SET [is_active] = 1
 WHERE [source_system] = 'MTOPROD'
   AND [source_entity] = 'MTA.MTA_APPLICATION'
+  AND [target_schema] = 'raw/parquet'
   AND [target_table]  = 'mta_application'
-  AND [is_active]     = 1;
+  AND [is_active]     = 0
+  AND NOT EXISTS (
+        SELECT 1
+        FROM [app].[pipeline_control] AS a
+        WHERE a.[source_system] = 'MTOPROD'
+          AND a.[source_entity] = 'MTA.MTA_APPLICATION'
+          AND a.[target_schema] = 'raw/parquet'
+          AND a.[target_table]  = 'mta_application'
+          AND a.[is_active]     = 1
+  );
+GO
+EXEC [app].[usp_upsert_pipeline_control]
+    @pipeline_name = 'pl_ingest_mto',
+    @source_system = 'MTOPROD',
+    @source_entity = 'MTA.MTA_APPLICATION',
+    @source_connection_string = 'nrkdb02.bcgov:1521/mtoprod.nrs.bcgov',
+    @key_vault_url = 'https://mines-fabric-kv01.vault.azure.net/',
+    @target_schema = 'raw/parquet',
+    @target_table = 'mta_application',
+    @source_query_template = 'SELECT TO_CHAR(APPLICATION_ID) AS APPLICATION_ID, TO_CHAR(APPLICATION_STATUS_CODE) AS APPLICATION_STATUS_CODE, TO_CHAR(TENURE_NUMBER_ID) AS TENURE_NUMBER_ID, SUBMISSION_DATE
+FROM MTA.MTA_APPLICATION',
+    @watermark_column = '',
+    @primary_key = NULL,
+    @load_type = 'FULL',
+    @load_frequency = NULL,
+    @priority = 100,
+    @dependency_on = NULL;
 GO
