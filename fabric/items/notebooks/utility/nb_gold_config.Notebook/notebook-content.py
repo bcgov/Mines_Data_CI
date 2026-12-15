@@ -66,7 +66,7 @@ GOLD_BUILD = [
     _node("dim_party", "type2_dimension", "full", "Party_SK", "party_guid"),
     _node("dim_incident_category", "type1_dimension", "full", "Incident_Category_SK", "mine_incident_category_code"),
     _node("fact_inspection", "upsert_fact", "incremental", business_keys="inspection_id"),
-    _node("fact_mine_incident", "upsert_fact", "incremental", business_keys="mine_incident_id"),
+    _node("fact_mine_incident", "reload_fact", "full", business_keys="mine_incident_id"),   # full rebuild so source deletes drop out
     _node("bridge_incident_category", "reload_fact", "full",
           business_keys="mine_incident_id,mine_incident_category_code"),
     # MMO / Major Mines corporate report (Metabase dashboard 393) — added 2026-10-06
