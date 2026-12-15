@@ -1,0 +1,5 @@
+# Semantic model connections for PROD. Loaded by fabric/parameter.yml.tpl (extend).
+semantic_model_binding:
+  # warehouse-mcm-mdp-prod
+  - connection_id: "37d1c5c5-41f3-4a52-9345-8d204d45106f"
+    semantic_model_name: "Pipeline Monitoring Semantic Model"
