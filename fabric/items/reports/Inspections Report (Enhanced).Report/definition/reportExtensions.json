@@ -1,0 +1,118 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/reportExtension/1.0.0/schema.json",
+  "name": "extension",
+  "entities": [
+    {
+      "name": "fact_inspection",
+      "measures": [
+        {
+          "name": "MDP IS H1 Sub",
+          "dataType": "Text",
+          "expression": "VAR fy = [Enh Current FY]\nRETURN \"FY \" & FORMAT ( fy, \"0\" ) & \"/\" & RIGHT ( FORMAT ( fy + 1, \"0\" ), 2 ) & \" to \" & FORMAT ( TODAY (), \"d mmmm\" ) & \". Some \" & FORMAT ( TODAY (), \"mmmm\" ) & \" inspections are still being entered in NRIS, so the last few weeks may go up a little.\""
+        },
+        {
+          "name": "MDP IS K1 Ctx",
+          "dataType": "Text",
+          "expression": "VAR c = [Enh FYTD]\nVAR l = [Enh LY Same Point]\nRETURN IF ( l = 0, \"\", FORMAT ( ABS ( DIVIDE ( c - l, l ) ), \"0%\" ) & IF ( c >= l, \" more\", \" fewer\" ) & \" than \" & FORMAT ( l, \"#,0\" ) & \" at this point last year\" )"
+        },
+        {
+          "name": "MDP IS K4 Ctx",
+          "dataType": "Text",
+          "expression": "IF ( [Enh Responses Overdue] = 0, \"Orders data stopped in April. Being fixed.\", \"The oldest is \" & FORMAT ( [Enh Oldest Overdue Days], \"#,0\" ) & \" days late\" )"
+        },
+        {
+          "name": "MDP IS Type Foot",
+          "dataType": "Text",
+          "expression": "\"11 types until the six disciplines are confirmed. \" & FORMAT ( [Enh FYTD], \"#,0\" ) & \" in all.\""
+        },
+        {
+          "name": "MDP IS Showing",
+          "dataType": "Text",
+          "expression": "VAR fy = [Enh Current FY]\nRETURN FORMAT ( DATE ( fy, 4, 1 ), \"d mmm yyyy\" ) & \"  to  \" & FORMAT ( TODAY (), \"d mmm yyyy\" )"
+        },
+        {
+          "name": "MDP IS FY",
+          "dataType": "Text",
+          "expression": "VAR fy = [Enh Current FY]\nRETURN \"FY \" & FORMAT ( fy, \"0\" ) & \"/\" & RIGHT ( FORMAT ( fy + 1, \"0\" ), 2 )"
+        },
+        {
+          "name": "MDP IS K1 Val",
+          "dataType": "Text",
+          "expression": "FORMAT ( [Enh FYTD], \"#,0\" )"
+        },
+        {
+          "name": "MDP IS K2 Val",
+          "dataType": "Text",
+          "expression": "FORMAT ( [Enh Projected Year End], \"#,0\" )"
+        },
+        {
+          "name": "MDP IS K4 Val",
+          "dataType": "Text",
+          "expression": "FORMAT ( [Enh Responses Overdue], \"#,0\" )"
+        },
+        {
+          "name": "MDP IS Headline",
+          "dataType": "Text",
+          "expression": "VAR filt = ISFILTERED ( dim_mine[mine_region] ) || ISFILTERED ( dim_mine[mine_name] ) || ISFILTERED ( dim_mine[major_mine_ind] ) || ISFILTERED ( dim_inspection_type[inspection_type_name] ) || ISFILTERED ( fact_inspection[assessment_sub_type] ) || ISFILTERED ( fact_inspection[inspector_idir] )\nRETURN IF ( filt, FORMAT ( [Enh FYTD], \"#,0\" ) & \" inspections so far for this selection. On last year's curve that lands around \" & FORMAT ( [Enh Projected Year End], \"#,0\" ) & \".\", [Enh H1] )"
+        },
+        {
+          "name": "MDP IS K2 Ctx",
+          "dataType": "Text",
+          "expression": "VAR filt = ISFILTERED ( dim_mine[mine_region] ) || ISFILTERED ( dim_mine[mine_name] ) || ISFILTERED ( dim_mine[major_mine_ind] ) || ISFILTERED ( dim_inspection_type[inspection_type_name] ) || ISFILTERED ( fact_inspection[assessment_sub_type] ) || ISFILTERED ( fact_inspection[inspector_idir] )\nVAR g = [Enh Projected Gap]\nRETURN IF ( filt, \"The 1,600 target is province-wide\", FORMAT ( ABS ( g ), \"#,0\" ) & IF ( g >= 0, \" over\", \" short of\" ) & \" the \" & FORMAT ( [Enh Target], \"#,0\" ) & \" target\" )"
+        },
+        {
+          "name": "MDP IS K3 Val",
+          "dataType": "Text",
+          "expression": "VAR filt = ISFILTERED ( dim_mine[mine_region] ) || ISFILTERED ( dim_mine[mine_name] ) || ISFILTERED ( dim_mine[major_mine_ind] ) || ISFILTERED ( dim_inspection_type[inspection_type_name] ) || ISFILTERED ( fact_inspection[assessment_sub_type] ) || ISFILTERED ( fact_inspection[inspector_idir] )\nRETURN IF ( filt, \"Not set\", IF ( ISBLANK ( [Enh Needed Per Month] ), \"None\", FORMAT ( [Enh Needed Per Month], \"#,0\" ) ) )"
+        },
+        {
+          "name": "MDP IS K3 Ctx",
+          "dataType": "Text",
+          "expression": "VAR filt = ISFILTERED ( dim_mine[mine_region] ) || ISFILTERED ( dim_mine[mine_name] ) || ISFILTERED ( dim_mine[major_mine_ind] ) || ISFILTERED ( dim_inspection_type[inspection_type_name] ) || ISFILTERED ( fact_inspection[assessment_sub_type] ) || ISFILTERED ( fact_inspection[inspector_idir] )\nVAR n = [Enh Needed Per Month]\nVAR l = [Enh LY Per Month Same Stretch]\nRETURN IF ( filt, \"No target for a filtered view\", IF ( ISBLANK ( n ), \"Last month of the fiscal year\", FORMAT ( ABS ( n - l ), \"#,0\" ) & IF ( n <= l, \" fewer\", \" more\" ) & \" a month than last year's \" & FORMAT ( l, \"#,0\" ) ) )"
+        },
+        {
+          "name": "MDP IS EF Head",
+          "dataType": "Text",
+          "expression": "FORMAT ( [Enh Regional Share], \"0%\" ) & \" of inspections this year were at regional sites. \" & [Enh Top Type] & \" inspections did most.\""
+        },
+        {
+          "name": "MDP IS EF Major Pct",
+          "dataType": "Text",
+          "expression": "FORMAT ( DIVIDE ( [Enh Major Sites Visited], [Enh Major Sites Active] ), \"0%\" )"
+        },
+        {
+          "name": "MDP IS EF Regional Pct",
+          "dataType": "Text",
+          "expression": "FORMAT ( DIVIDE ( [Enh Regional Sites Visited], [Enh Regional Sites Active] ), \"0%\" )"
+        },
+        {
+          "name": "MDP IS EF Major PctN",
+          "dataType": "Double",
+          "expression": "DIVIDE ( [Enh Major Sites Visited], [Enh Major Sites Active] )",
+          "formatString": "0%"
+        },
+        {
+          "name": "MDP IS EF Regional PctN",
+          "dataType": "Double",
+          "expression": "DIVIDE ( [Enh Regional Sites Visited], [Enh Regional Sites Active] )",
+          "formatString": "0%"
+        },
+        {
+          "name": "MDP IS L Insp Head",
+          "dataType": "Text",
+          "expression": "FORMAT ( [Enh FYTD], \"#,0\" ) & \" inspections so far this year, newest first.\""
+        },
+        {
+          "name": "MDP IS L Ord Head",
+          "dataType": "Text",
+          "expression": "FORMAT ( [Enh Orders FYTD], \"#,0\" ) & \" stop order items from inspections this year, newest first.\""
+        },
+        {
+          "name": "MDP IS L Ovd Head",
+          "dataType": "Text",
+          "expression": "FORMAT ( [Enh Responses Overdue], \"#,0\" ) & \" mine responses are overdue right now. The oldest is \" & FORMAT ( [Enh Oldest Overdue Days], \"#,0\" ) & \" days late.\""
+        }
+      ]
+    }
+  ]
+}

@@ -3,8 +3,8 @@
   "name": "a1e5f0c0d0e0f0a05000",
   "displayName": "Inspections list",
   "displayOption": "FitToPage",
-  "height": 900,
-  "width": 1600,
+  "height": 720,
+  "width": 1280,
   "objects": {
     "background": [
       {
@@ -32,25 +32,6 @@
     ]
   },
   "visibility": "HiddenInViewMode",
-  "pageBinding": {
-    "name": "a1e5f0c0d0e0f0a05000dt",
-    "type": "Drillthrough",
-    "acceptsFilterContext": "Default",
-    "parameters": [
-      {
-        "name": "a1e5f0c0d0e0f0a05000p0",
-        "boundFilter": "a1e5f0c0d0e0f0a05000f0"
-      },
-      {
-        "name": "a1e5f0c0d0e0f0a05000p1",
-        "boundFilter": "a1e5f0c0d0e0f0a05000f1"
-      },
-      {
-        "name": "a1e5f0c0d0e0f0a05000p2",
-        "boundFilter": "a1e5f0c0d0e0f0a05000f2"
-      }
-    ]
-  },
   "filterConfig": {
     "filters": [
       {
@@ -97,6 +78,25 @@
         },
         "type": "Categorical",
         "howCreated": "Drillthrough"
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "a1e5f0c0d0e0f0a05000dt",
+    "type": "Drillthrough",
+    "acceptsFilterContext": "Default",
+    "parameters": [
+      {
+        "name": "a1e5f0c0d0e0f0a05000p0",
+        "boundFilter": "a1e5f0c0d0e0f0a05000f0"
+      },
+      {
+        "name": "a1e5f0c0d0e0f0a05000p1",
+        "boundFilter": "a1e5f0c0d0e0f0a05000f1"
+      },
+      {
+        "name": "a1e5f0c0d0e0f0a05000p2",
+        "boundFilter": "a1e5f0c0d0e0f0a05000f2"
       }
     ]
   }
