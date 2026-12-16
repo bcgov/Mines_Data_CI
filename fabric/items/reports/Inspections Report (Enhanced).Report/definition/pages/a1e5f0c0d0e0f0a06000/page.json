@@ -3,8 +3,8 @@
   "name": "a1e5f0c0d0e0f0a06000",
   "displayName": "Orders list",
   "displayOption": "FitToPage",
-  "height": 900,
-  "width": 1600,
+  "height": 720,
+  "width": 1280,
   "objects": {
     "background": [
       {
@@ -32,21 +32,6 @@
     ]
   },
   "visibility": "HiddenInViewMode",
-  "pageBinding": {
-    "name": "a1e5f0c0d0e0f0a06000dt",
-    "type": "Drillthrough",
-    "acceptsFilterContext": "Default",
-    "parameters": [
-      {
-        "name": "a1e5f0c0d0e0f0a06000p0",
-        "boundFilter": "a1e5f0c0d0e0f0a06000f0"
-      },
-      {
-        "name": "a1e5f0c0d0e0f0a06000p1",
-        "boundFilter": "a1e5f0c0d0e0f0a06000f1"
-      }
-    ]
-  },
   "filterConfig": {
     "filters": [
       {
@@ -78,6 +63,21 @@
         },
         "type": "Categorical",
         "howCreated": "Drillthrough"
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "a1e5f0c0d0e0f0a06000dt",
+    "type": "Drillthrough",
+    "acceptsFilterContext": "Default",
+    "parameters": [
+      {
+        "name": "a1e5f0c0d0e0f0a06000p0",
+        "boundFilter": "a1e5f0c0d0e0f0a06000f0"
+      },
+      {
+        "name": "a1e5f0c0d0e0f0a06000p1",
+        "boundFilter": "a1e5f0c0d0e0f0a06000f1"
       }
     ]
   }
