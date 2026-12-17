@@ -61,18 +61,6 @@ find_replace:
     replace_value:
       ${ENV_KEY}: "${SQL_ENDPOINT_HOST_LOWER}"
 
-  # ── MCCT Dataverse connection (pl_ingest_mcct) ─────────────────────────────
-  # One Fabric Dataverse connection per environment (dev→MCCT DEV, test→TEST,
-  # prod→PROD), created by build/artifacts/dataverse_mcct_connection.tf with the
-  # deployment service principal. fabric.yml reads its id from the
-  # mcct_dataverse_connection_id output in terraform-<env>.tfstate. find_value
-  # is the placeholder id baked into the pipeline definition in git.
-  - find_value: "dcdcdcdc-0000-4000-8000-00000000dc01"
-    item_type: "DataPipeline"
-    item_name: "pl_ingest_mcct"
-    replace_value:
-      ${ENV_KEY}: "${MCCT_CONNECTION_ID}"
-
 # ── Semantic model connections ────────────────────────────────────────────────
 # Import models need an explicit connection to refresh. fabric-cicd takes one
 # connection id per model with no per-environment value, so each environment has
