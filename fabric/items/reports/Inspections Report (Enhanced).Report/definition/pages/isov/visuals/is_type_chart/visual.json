@@ -1,5 +1,14 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "is_type_chart",
+  "position": {
+    "x": 232,
+    "y": 330,
+    "z": 70000,
+    "height": 302,
+    "width": 376,
+    "tabOrder": 70000
+  },
   "visual": {
     "visualType": "barChart",
     "query": {
@@ -19,8 +28,8 @@
               },
               "queryRef": "dim_inspection_type.inspection_type_name",
               "nativeQueryRef": "inspection_type_name",
-              "displayName": "Inspection type",
-              "active": true
+              "active": true,
+              "displayName": "Inspection type"
             }
           ]
         },
@@ -59,8 +68,7 @@
             },
             "direction": "Descending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {
@@ -286,14 +294,5 @@
         }
       ]
     }
-  },
-  "name": "is_type_chart",
-  "position": {
-    "x": 232,
-    "y": 330,
-    "width": 376,
-    "height": 302,
-    "z": 70000,
-    "tabOrder": 70000
   }
 }
