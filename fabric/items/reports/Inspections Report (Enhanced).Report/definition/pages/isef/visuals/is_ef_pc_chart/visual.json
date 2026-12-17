@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "is_ef_pc_chart",
   "position": {
     "x": 758,
     "y": 512,
-    "width": 498,
-    "height": 160,
     "z": 34000,
+    "height": 160,
+    "width": 498,
     "tabOrder": 34000
   },
   "visual": {
@@ -28,6 +28,7 @@
               },
               "queryRef": "dim_date.fiscal_month_label",
               "nativeQueryRef": "fiscal_month_label",
+              "active": true,
               "displayName": "Month"
             }
           ]
@@ -71,7 +72,6 @@
         "isDefaultSort": true
       }
     },
-    "drillFilterOtherVisuals": true,
     "objects": {
       "categoryAxis": [
         {
@@ -278,7 +278,8 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   },
   "filterConfig": {
     "filters": [

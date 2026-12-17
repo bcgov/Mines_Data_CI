@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "is_kpi_value_2",
   "position": {
     "x": 766,
     "y": 176,
-    "width": 220,
-    "height": 36,
     "z": 59000,
+    "height": 36,
+    "width": 220,
     "tabOrder": 59000
   },
   "visual": {
@@ -97,20 +97,6 @@
               "expr": {
                 "Literal": {
                   "Value": "'left'"
-                }
-              }
-            },
-            "displayUnits": {
-              "expr": {
-                "Literal": {
-                  "Value": "1D"
-                }
-              }
-            },
-            "valueDecimalPlaces": {
-              "expr": {
-                "Literal": {
-                  "Value": "0L"
                 }
               }
             }

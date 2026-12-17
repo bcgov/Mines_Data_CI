@@ -1,5 +1,14 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "is_ef_kd_chart",
+  "position": {
+    "x": 232,
+    "y": 552,
+    "z": 14000,
+    "height": 78,
+    "width": 498,
+    "tabOrder": 14000
+  },
   "visual": {
     "visualType": "barChart",
     "query": {
@@ -59,8 +68,7 @@
             },
             "direction": "Descending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {
@@ -320,14 +328,5 @@
         }
       ]
     }
-  },
-  "name": "is_ef_kd_chart",
-  "position": {
-    "x": 232,
-    "y": 552,
-    "width": 498,
-    "height": 78,
-    "z": 14000,
-    "tabOrder": 14000
   }
 }

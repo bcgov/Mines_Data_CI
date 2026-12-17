@@ -111,6 +111,126 @@
           "name": "MDP IS L Ovd Head",
           "dataType": "Text",
           "expression": "FORMAT ( [Enh Responses Overdue], \"#,0\" ) & \" mine responses are overdue right now. The oldest is \" & FORMAT ( [Enh Oldest Overdue Days], \"#,0\" ) & \" days late.\""
+        },
+        {
+          "name": "MDP IS Date In FY",
+          "dataType": "Double",
+          "expression": "VAR fy = [Enh Current FY]\nVAR d = MAX ( dim_date[full_date] )\nRETURN IF ( d >= DATE ( fy, 4, 1 ) && d <= TODAY (), 1, 0 )",
+          "formatString": "0"
+        },
+        {
+          "name": "MDP IS WF Head",
+          "dataType": "Text",
+          "expression": "VAR r = [Enh Reports On Time %]\nVAR m = [Enh Responses On Time %]\nVAR o = [Enh Responses Overdue]\nRETURN IF ( r >= 0.9, \"Reports are going out on time. \", \"Reports are running behind. \" ) & IF ( m < r, \"Mines are slower to respond, and \", \"Mines are mostly responding on time, and \" ) & FORMAT ( o, \"#,0\" ) & IF ( o = 1, \" response is\", \" responses are\" ) & \" late right now.\""
+        },
+        {
+          "name": "MDP IS WF Sub",
+          "dataType": "Text",
+          "expression": "FORMAT ( [Enh Reports On Time %], \"0%\" ) & \" of reports went out within 7 business days this year. Last year it was \" & FORMAT ( [Enh Reports On Time LY %], \"0%\" ) & \".\""
+        },
+        {
+          "name": "MDP IS WF K1 Val",
+          "dataType": "Text",
+          "expression": "FORMAT ( [Enh Reports On Time %], \"0%\" )"
+        },
+        {
+          "name": "MDP IS WF K1 Ctx",
+          "dataType": "Text",
+          "expression": "FORMAT ( [Enh Reports On Time FYTD], \"#,0\" ) & \" of \" & FORMAT ( [Enh Reports Due FYTD], \"#,0\" ) & \". \" & VAR d = ROUND ( ( [Enh Reports On Time %] - [Enh Reports On Time LY %] ) * 100, 0 ) RETURN IF ( d = 0, \"Same as last year\", IF ( d > 0, \"Up \", \"Down \" ) & FORMAT ( ABS ( d ), \"0\" ) & IF ( ABS ( d ) = 1, \" point\", \" points\" ) & \" on last year\" )"
+        },
+        {
+          "name": "MDP IS WF K3 Ctx",
+          "dataType": "Text",
+          "expression": "[Enh R3 Compare] & \" Open the list\""
+        },
+        {
+          "name": "MDP IS WF K4 Val",
+          "dataType": "Text",
+          "expression": "FORMAT ( [Enh Orders FYTD], \"#,0\" )"
+        },
+        {
+          "name": "MDP IS WF K4 Ctx",
+          "dataType": "Text",
+          "expression": "\"Stop orders. About \" & FORMAT ( [Enh Orders per Inspection], \"0.0\" ) & \" for every inspection\""
+        },
+        {
+          "name": "MDP IS WF Closed Lbl",
+          "dataType": "Text",
+          "expression": "FORMAT ( [Enh Orders Closed FYTD], \"#,0\" ) & \" closed\""
+        },
+        {
+          "name": "MDP IS WF Open Lbl",
+          "dataType": "Text",
+          "expression": "FORMAT ( [Enh Orders Open FYTD], \"#,0\" ) & \" still open\""
+        },
+        {
+          "name": "MDP IS WF Med",
+          "dataType": "Text",
+          "expression": "FORMAT ( [Enh Median Days to Response], \"#,0\" ) & \" days\""
+        },
+        {
+          "name": "MDP IS WF Cat Sub",
+          "dataType": "Text",
+          "expression": "FORMAT ( [Enh Orders FYTD], \"#,0\" ) & \" stop orders, by category\""
+        },
+        {
+          "name": "MDP IS OD Orders",
+          "dataType": "Double",
+          "expression": "CALCULATE ( COUNTROWS ( fact_inspection_order ), fact_inspection_order[order_type] = \"Stop\", fact_inspection_order[is_response_overdue] = 1, REMOVEFILTERS ( dim_date ), KEEPFILTERS ( fact_inspection_order[inspection_date] >= TODAY () - 365 ) )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP IS OD Due",
+          "dataType": "Text",
+          "expression": "IF ( [MDP IS OD Orders] > 0, FORMAT ( CALCULATE ( MIN ( fact_inspection_order[due_date] ), fact_inspection_order[order_type] = \"Stop\", fact_inspection_order[is_response_overdue] = 1, REMOVEFILTERS ( dim_date ), KEEPFILTERS ( fact_inspection_order[inspection_date] >= TODAY () - 365 ) ), \"d mmm yyyy\" ) )"
+        },
+        {
+          "name": "MDP IS OD Days",
+          "dataType": "Double",
+          "expression": "IF ( [MDP IS OD Orders] > 0, CALCULATE ( MAX ( fact_inspection_order[days_overdue] ), fact_inspection_order[order_type] = \"Stop\", fact_inspection_order[is_response_overdue] = 1, REMOVEFILTERS ( dim_date ), KEEPFILTERS ( fact_inspection_order[inspection_date] >= TODAY () - 365 ) ) )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP IS OD Status",
+          "dataType": "Text",
+          "expression": "IF ( [MDP IS OD Orders] > 0, \"Overdue\" )"
+        },
+        {
+          "name": "MDP IS OD Sub",
+          "dataType": "Text",
+          "expression": "FORMAT ( [Enh Responses Overdue], \"#,0\" ) & \" stop orders are past their response deadline, grouped by inspection, oldest first. Right-click a row to see every overdue order at that mine.\""
+        },
+        {
+          "name": "MDP IS WF K2 Ctx",
+          "dataType": "Text",
+          "expression": "FORMAT ( [Enh Responses On Time FYTD], \"#,0\" ) & \" of \" & FORMAT ( [Enh Responses Due FYTD], \"#,0\" ) & \" came in by the due date\""
+        },
+        {
+          "name": "MDP IS FN Head",
+          "dataType": "Text",
+          "expression": "VAR a2 = [Enh Accompanied 2Y]\nVAR a1 = [Enh Accompanied LY]\nVAR a0 = [Enh Accompanied FYTD]\nRETURN \"Inspections with First Nations \" & IF ( a1 < a2, \"fell\", IF ( a1 > a2, \"rose\", \"held\" ) ) & \" from \" & FORMAT ( a2, \"#,0\" ) & \" to \" & FORMAT ( a1, \"#,0\" ) & \" last year. \" & IF ( a0 > a1, \"This year is already at \" & FORMAT ( a0, \"#,0\" ) & \", more than all of last year.\", \"We're at \" & FORMAT ( a0, \"#,0\" ) & \" so far.\" )"
+        },
+        {
+          "name": "MDP IS FN Past",
+          "dataType": "Double",
+          "expression": "IF ( MAX ( dim_date[fiscal_year] ) < [Enh Current FY], [Enh Accompanied] )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP IS FN Now",
+          "dataType": "Double",
+          "expression": "IF ( MAX ( dim_date[fiscal_year] ) = [Enh Current FY], [Enh Accompanied] )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP IS FN Share Now",
+          "dataType": "Text",
+          "expression": "\"This year so far: \" & FORMAT ( [Enh Accompanied FYTD], \"#,0\" ) & \" of \" & FORMAT ( [Enh FYTD], \"#,0\" ) & \" inspections, about \" & FORMAT ( DIVIDE ( [Enh Accompanied FYTD], [Enh FYTD] ), \"0.0%\" ) & \". This year runs to today, so its bar is lighter.\""
+        },
+        {
+          "name": "MDP IS FN Color",
+          "dataType": "Text",
+          "expression": "IF ( MAX ( dim_date[fiscal_year] ) = [Enh Current FY], \"#9DB4CF\", \"#003366\" )"
         }
       ]
     }
