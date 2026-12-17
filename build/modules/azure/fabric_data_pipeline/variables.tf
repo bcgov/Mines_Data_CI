@@ -52,6 +52,17 @@ variable "source_connection_id" {
   description = "Fabric connection ID for the PostgreSQL source. Used for all tables driven by the control table."
 }
 
+variable "source_type" {
+  type        = string
+  default     = "PostgreSql"
+  description = "Source database type: PostgreSql (default) or Oracle. Sets the copy source type, dataset type and query property."
+
+  validation {
+    condition     = contains(["PostgreSql", "Oracle"], var.source_type)
+    error_message = "source_type must be PostgreSql or Oracle."
+  }
+}
+
 # ─── Sink: Fabric Lakehouse Files ───────────────────────────────────────────
 
 variable "lakehouse_name" {

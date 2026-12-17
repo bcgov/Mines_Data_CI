@@ -11,6 +11,9 @@ module "pipeline_raw_to_bronze_mto" {
   display_name                = "pl_ingest_mto"
   pipeline_name_param_default = "pl_ingest_mto"
 
+  # MTO is Oracle. Without this the query template is ignored.
+  source_type = "Oracle"
+
   source_connection_id    = "462ffcce-6447-4c8d-b8fc-f943e14b6a52"
   # This environment's warehouse connection, resolved from Terraform state
   # (see warehouse_connection.tf).
