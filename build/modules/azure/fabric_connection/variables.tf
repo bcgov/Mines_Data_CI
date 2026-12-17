@@ -10,12 +10,30 @@ variable "display_name" {
 
 variable "connection_type" {
   type        = string
-  description = "Source system type. One of: PostgreSQL, Oracle, Warehouse."
+  description = "Source system type. One of: PostgreSQL, Oracle, Warehouse, Dataverse."
 
   validation {
-    condition     = contains(["PostgreSQL", "Oracle", "Warehouse"], var.connection_type)
-    error_message = "connection_type must be one of: PostgreSQL, Oracle, Warehouse."
+    condition     = contains(["PostgreSQL", "Oracle", "Warehouse", "Dataverse"], var.connection_type)
+    error_message = "connection_type must be one of: PostgreSQL, Oracle, Warehouse, Dataverse."
   }
+}
+
+# ─── Dataverse-specific ──────────────────────────────────────────────────────
+# Dataverse connections use the deployment service principal (ARM_CLIENT_ID /
+# ARM_CLIENT_SECRET / ARM_TENANT_ID from the runner); set server to the
+# environment URL, e.g. https://org.crm3.dynamics.com. That service principal
+# must be an application user in the Dataverse environment.
+
+variable "dataverse_connection_type" {
+  type        = string
+  description = "Fabric connection type for Dataverse, as listed by GET /v1/connections/supportedConnectionTypes."
+  default     = "CommonDataService"
+}
+
+variable "dataverse_creation_method" {
+  type        = string
+  description = "Creation method for the Dataverse connection type."
+  default     = "CommonDataService.Database"
 }
 
 # ─── Connectivity ───────────────────────────────────────────────────────────
