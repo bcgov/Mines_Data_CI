@@ -1,5 +1,14 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "is_ef_ty_chart",
+  "position": {
+    "x": 232,
+    "y": 236,
+    "z": 10000,
+    "height": 246,
+    "width": 498,
+    "tabOrder": 10000
+  },
   "visual": {
     "visualType": "barChart",
     "query": {
@@ -21,6 +30,25 @@
               "nativeQueryRef": "inspection_type_name",
               "active": true,
               "displayName": "Inspection type"
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_inspection"
+                    }
+                  },
+                  "Property": "Enh FYTD"
+                }
+              },
+              "queryRef": "fact_inspection.Enh FYTD",
+              "nativeQueryRef": "Enh FYTD",
+              "displayName": "All inspections"
             }
           ]
         },
@@ -57,25 +85,6 @@
               "displayName": "Regional mines"
             }
           ]
-        },
-        "Tooltips": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fact_inspection"
-                    }
-                  },
-                  "Property": "Enh FYTD"
-                }
-              },
-              "queryRef": "fact_inspection.Enh FYTD",
-              "nativeQueryRef": "Enh FYTD",
-              "displayName": "All inspections"
-            }
-          ]
         }
       },
       "sortDefinition": {
@@ -93,8 +102,7 @@
             },
             "direction": "Descending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {
@@ -204,17 +212,6 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
-                }
-              }
-            },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#003366'"
-                    }
-                  }
                 }
               }
             },
@@ -388,14 +385,5 @@
         }
       ]
     }
-  },
-  "name": "is_ef_ty_chart",
-  "position": {
-    "x": 232,
-    "y": 236,
-    "width": 498,
-    "height": 246,
-    "z": 10000,
-    "tabOrder": 10000
   }
 }

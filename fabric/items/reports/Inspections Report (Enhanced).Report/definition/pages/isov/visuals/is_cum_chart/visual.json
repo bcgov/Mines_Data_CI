@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "is_cum_chart",
   "position": {
     "x": 636,
     "y": 330,
-    "width": 620,
-    "height": 330,
     "z": 75000,
+    "height": 330,
+    "width": 620,
     "tabOrder": 75000
   },
   "visual": {
@@ -28,6 +28,7 @@
               },
               "queryRef": "dim_date.fiscal_month_label",
               "nativeQueryRef": "fiscal_month_label",
+              "active": true,
               "displayName": "Month"
             }
           ]
@@ -101,7 +102,6 @@
         "isDefaultSort": true
       }
     },
-    "drillFilterOtherVisuals": true,
     "objects": {
       "categoryAxis": [
         {
@@ -531,7 +531,8 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   },
   "filterConfig": {
     "filters": [
