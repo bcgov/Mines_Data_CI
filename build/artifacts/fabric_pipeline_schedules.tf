@@ -5,7 +5,7 @@
 # saving on its own, so the runs stay at 8am / 5pm local across the PST ↔ PDT
 # switch (i.e. 16:00/01:00 UTC in winter, 15:00/00:00 UTC in summer).
 #
-# Both pipelines share one Daily schedule carrying both times, rather than two
+# Each pipeline has one Daily schedule carrying both times, rather than two
 # separate schedules — fewer objects to keep in sync and it shows up as a
 # single entry under the item's Schedule pane in the portal.
 #
@@ -41,12 +41,26 @@ module "schedule_pipeline_mto" {
   enabled            = true
 }
 
+module "schedule_pipeline_mcct" {
+  source = "../modules/azure/fabric_item_schedule"
+
+  workspace_id = module.fabric_workspace_01.workspace_id
+  item_id      = fabric_data_pipeline.ingest_mcct.id
+  job_type     = "Pipeline"
+  label        = "pl_ingest_mcct"
+
+  times              = ["08:00", "17:00"]
+  local_time_zone_id = "Pacific Standard Time"
+  enabled            = true
+}
+
 # ── Visibility in CI output ──────────────────────────────────────────────────
 
 output "pipeline_schedule_ids" {
   description = "Schedule GUIDs per pipeline, for cross-checking against the Fabric portal."
   value = {
-    pl_ingest_mds = module.schedule_pipeline_mds.schedule_id
-    pl_ingest_mto = module.schedule_pipeline_mto.schedule_id
+    pl_ingest_mds  = module.schedule_pipeline_mds.schedule_id
+    pl_ingest_mto  = module.schedule_pipeline_mto.schedule_id
+    pl_ingest_mcct = module.schedule_pipeline_mcct.schedule_id
   }
 }
