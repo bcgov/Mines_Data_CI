@@ -89,9 +89,34 @@ locals {
   # Splits source_entity like public.standard_permit_conditions into schema/table.
   # Source connector. PostgreSql is the default (MDS). Oracle is for MTO, so the
   # query from the control table is what runs, not a plain table read.
-  source_activity_type = var.source_type == "Oracle" ? "OracleSource" : "PostgreSqlSource"
-  source_dataset_type  = var.source_type == "Oracle" ? "OracleTable" : "PostgreSqlTable"
+  # Dataverse is for MCCT: the control row's source_query_template is FetchXML
+  # and source_entity is the table's logical name. Dataverse rows must be FULL
+  # loads; the incremental branch's SQL MAX() lookup has no FetchXML form.
+  source_activity_type = lookup({ Oracle = "OracleSource", Dataverse = "CommonDataServiceForAppsSource" }, var.source_type, "PostgreSqlSource")
+  source_dataset_type  = lookup({ Oracle = "OracleTable", Dataverse = "CommonDataServiceForAppsEntity" }, var.source_type, "PostgreSqlTable")
   source_query_key     = var.source_type == "Oracle" ? "oracleReaderQuery" : "query"
+
+  # Query used by Copy_Full when the control row has no template.
+  expr_default_query = var.source_type == "Dataverse" ? "concat('<fetch><entity name=\"', item().source_entity, '\"><all-attributes /></entity></fetch>')" : "concat('SELECT * FROM ', item().source_entity)"
+
+  dataverse_dataset = {
+    annotations = []
+    type        = local.source_dataset_type
+    schema      = []
+
+    typeProperties = {
+      entityName = {
+        value = "@item().source_entity"
+        type  = "Expression"
+      }
+    }
+
+    externalReferences = {
+      connection = var.source_connection_id
+    }
+  }
+
+  source_dataset = var.source_type == "Dataverse" ? local.dataverse_dataset : local.postgres_dataset
 
   postgres_dataset = {
     annotations = []
@@ -188,13 +213,13 @@ locals {
             type  = "Expression"
           }
 
-          datasetSettings = local.postgres_dataset
+          datasetSettings = local.source_dataset
         }
 
         firstRowOnly = true
 
         # Required by Fabric UI validation for Lookup connection.
-        datasetSettings = local.postgres_dataset
+        datasetSettings = local.source_dataset
       }
     },
 
@@ -221,7 +246,7 @@ locals {
             type  = "Expression"
           }
 
-          datasetSettings = local.postgres_dataset
+          datasetSettings = local.source_dataset
         }
 
         sink          = local.sink_parquet
@@ -352,11 +377,11 @@ locals {
           queryTimeout = "02:00:00"
 
           (local.source_query_key) = {
-            value = "@if(empty(coalesce(item().source_query_template, '')), concat('SELECT * FROM ', item().source_entity), replace(replace(item().source_query_template, '@from_date', ${local.expr_from_effective}), '@to_date', ${local.expr_to_effective}))"
+            value = "@if(empty(coalesce(item().source_query_template, '')), ${local.expr_default_query}, replace(replace(item().source_query_template, '@from_date', ${local.expr_from_effective}), '@to_date', ${local.expr_to_effective}))"
             type  = "Expression"
           }
 
-          datasetSettings = local.postgres_dataset
+          datasetSettings = local.source_dataset
         }
 
         sink          = local.sink_parquet

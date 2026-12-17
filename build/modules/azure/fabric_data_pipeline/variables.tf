@@ -44,17 +44,22 @@ variable "warehouse_connection_id" {
 
 variable "source_connection_id" {
   type        = string
-  description = "Fabric connection ID for the PostgreSQL source. Used for all tables driven by the control table."
+  description = "Fabric connection ID for the source (PostgreSQL, Oracle or Dataverse). Used for all tables driven by the control table."
+
+  validation {
+    condition     = can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", var.source_connection_id))
+    error_message = "source_connection_id must be a GUID. An empty value means the connection lookup missed."
+  }
 }
 
 variable "source_type" {
   type        = string
   default     = "PostgreSql"
-  description = "Source database type: PostgreSql (default) or Oracle. Sets the copy source type, dataset type and query property."
+  description = "Source type: PostgreSql (default), Oracle, or Dataverse (FetchXML, FULL loads only). Sets the copy source type, dataset type and query property."
 
   validation {
-    condition     = contains(["PostgreSql", "Oracle"], var.source_type)
-    error_message = "source_type must be PostgreSql or Oracle."
+    condition     = contains(["PostgreSql", "Oracle", "Dataverse"], var.source_type)
+    error_message = "source_type must be PostgreSql, Oracle or Dataverse."
   }
 }
 
