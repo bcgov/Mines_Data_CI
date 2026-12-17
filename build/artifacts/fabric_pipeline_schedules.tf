@@ -60,13 +60,27 @@ module "schedule_pipeline_daily_load" {
   enabled            = true
 }
 
+module "schedule_pipeline_mcct" {
+  source = "../modules/azure/fabric_item_schedule"
+
+  workspace_id = module.fabric_workspace_01.workspace_id
+  item_id      = module.pipeline_raw_to_bronze_mcct.pipeline_id
+  job_type     = "Pipeline"
+  label        = "pl_ingest_mcct"
+
+  times              = ["08:00", "17:00"]
+  local_time_zone_id = "Pacific Standard Time"
+  enabled            = false # runs inside pl_daily_load
+}
+
 # ── Visibility in CI output ──────────────────────────────────────────────────
 
 output "pipeline_schedule_ids" {
   description = "Schedule GUIDs per pipeline, for cross-checking against the Fabric portal."
   value = {
-    pl_ingest_mds = module.schedule_pipeline_mds.schedule_id
-    pl_ingest_mto = module.schedule_pipeline_mto.schedule_id
-    pl_daily_load = module.schedule_pipeline_daily_load.schedule_id
+    pl_ingest_mds  = module.schedule_pipeline_mds.schedule_id
+    pl_ingest_mto  = module.schedule_pipeline_mto.schedule_id
+    pl_ingest_mcct = module.schedule_pipeline_mcct.schedule_id
+    pl_daily_load  = module.schedule_pipeline_daily_load.schedule_id
   }
 }
