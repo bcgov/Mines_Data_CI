@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_gold_tf_fact_mto_application_status",
+    "description": "Gold transform: one row per MTO application status period with days in status"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a94c2f70-1e3d-4b58-8c62-5f0d7e9a3b16"
+  }
+}

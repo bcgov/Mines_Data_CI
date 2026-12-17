@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_gold_tf_fact_mto_application",
+    "description": "Gold transform: one row per MTO (MCCF) application with tenure type, status, decision and backlog age"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7d3e1a52-4b86-4c0f-9a17-2e5c8f6b1d04"
+  }
+}
