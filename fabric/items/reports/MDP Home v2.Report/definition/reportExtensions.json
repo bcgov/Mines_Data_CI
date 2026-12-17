@@ -1,0 +1,136 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/reportExtension/1.0.0/schema.json",
+  "name": "extension",
+  "entities": [
+    {
+      "name": "fact_inspection",
+      "measures": [
+        {
+          "name": "MDP Insp TY",
+          "dataType": "Double",
+          "expression": "VAR asOf = INT ( CALCULATE ( MAX ( fact_inspection[inspection_date] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( fact_inspection ), REMOVEFILTERS ( 'dim_mine' ) ) )\nVAR fyYear = IF ( MONTH ( asOf ) >= 4, YEAR ( asOf ), YEAR ( asOf ) - 1 )\nVAR s = DATE ( fyYear, 4, 1 )\nVAR ty = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR tyAll = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( 'dim_mine' ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR ly = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= EDATE ( s, -12 ), fact_inspection[inspection_date] < EDATE ( TODAY (), -12 ) + 1 )\nVAR elapsed = DIVIDE ( asOf - s + 1, DATE ( fyYear + 1, 4, 1 ) - s )\nVAR target = [Inspections Service Plan Target]\nVAR byRegion = ISFILTERED ( dim_mine[mine_region_desc] )\nVAR region = COALESCE ( SELECTEDVALUE ( dim_mine[mine_region_desc] ), \"Unassigned\" )\nRETURN ty",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP Insp LY",
+          "dataType": "Double",
+          "expression": "VAR asOf = INT ( CALCULATE ( MAX ( fact_inspection[inspection_date] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( fact_inspection ), REMOVEFILTERS ( 'dim_mine' ) ) )\nVAR fyYear = IF ( MONTH ( asOf ) >= 4, YEAR ( asOf ), YEAR ( asOf ) - 1 )\nVAR s = DATE ( fyYear, 4, 1 )\nVAR ty = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR tyAll = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( 'dim_mine' ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR ly = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= EDATE ( s, -12 ), fact_inspection[inspection_date] < EDATE ( TODAY (), -12 ) + 1 )\nVAR elapsed = DIVIDE ( asOf - s + 1, DATE ( fyYear + 1, 4, 1 ) - s )\nVAR target = [Inspections Service Plan Target]\nVAR byRegion = ISFILTERED ( dim_mine[mine_region_desc] )\nVAR region = COALESCE ( SELECTEDVALUE ( dim_mine[mine_region_desc] ), \"Unassigned\" )\nRETURN ly",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP Insp Needed By Now",
+          "dataType": "Double",
+          "expression": "VAR asOf = INT ( CALCULATE ( MAX ( fact_inspection[inspection_date] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( fact_inspection ), REMOVEFILTERS ( 'dim_mine' ) ) )\nVAR fyYear = IF ( MONTH ( asOf ) >= 4, YEAR ( asOf ), YEAR ( asOf ) - 1 )\nVAR s = DATE ( fyYear, 4, 1 )\nVAR ty = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR tyAll = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( 'dim_mine' ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR ly = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= EDATE ( s, -12 ), fact_inspection[inspection_date] < EDATE ( TODAY (), -12 ) + 1 )\nVAR elapsed = DIVIDE ( asOf - s + 1, DATE ( fyYear + 1, 4, 1 ) - s )\nVAR target = [Inspections Service Plan Target]\nVAR byRegion = ISFILTERED ( dim_mine[mine_region_desc] )\nVAR region = COALESCE ( SELECTEDVALUE ( dim_mine[mine_region_desc] ), \"Unassigned\" )\nRETURN IF ( byRegion, BLANK (), ROUND ( target * elapsed, 0 ) )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP Insp Projected",
+          "dataType": "Double",
+          "formatString": "#,0",
+          "expression": "VAR asOf = INT ( CALCULATE ( MAX ( fact_inspection[inspection_date] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( fact_inspection ) ) )\nVAR fyYear = IF ( MONTH ( asOf ) >= 4, YEAR ( asOf ), YEAR ( asOf ) - 1 )\nVAR s = DATE ( fyYear, 4, 1 )\nVAR ty = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR ly = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= EDATE ( s, -12 ), fact_inspection[inspection_date] < EDATE ( TODAY (), -12 ) + 1 )\nVAR elapsed = DIVIDE ( asOf - s + 1, DATE ( fyYear + 1, 4, 1 ) - s )\nVAR target = [Inspections Service Plan Target]\nRETURN [Enh Projected Year End]"
+        },
+        {
+          "name": "MDP Insp Value",
+          "dataType": "Text",
+          "expression": "VAR asOf = INT ( CALCULATE ( MAX ( fact_inspection[inspection_date] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( fact_inspection ), REMOVEFILTERS ( 'dim_mine' ) ) )\nVAR fyYear = IF ( MONTH ( asOf ) >= 4, YEAR ( asOf ), YEAR ( asOf ) - 1 )\nVAR s = DATE ( fyYear, 4, 1 )\nVAR ty = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR tyAll = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( 'dim_mine' ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR ly = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= EDATE ( s, -12 ), fact_inspection[inspection_date] < EDATE ( TODAY (), -12 ) + 1 )\nVAR elapsed = DIVIDE ( asOf - s + 1, DATE ( fyYear + 1, 4, 1 ) - s )\nVAR target = [Inspections Service Plan Target]\nVAR byRegion = ISFILTERED ( dim_mine[mine_region_desc] )\nVAR region = COALESCE ( SELECTEDVALUE ( dim_mine[mine_region_desc] ), \"Unassigned\" )\nRETURN FORMAT ( COALESCE ( ty, 0 ), \"#,0\" )"
+        },
+        {
+          "name": "MDP Insp Headline",
+          "dataType": "Text",
+          "expression": "VAR asOf = INT ( CALCULATE ( MAX ( fact_inspection[inspection_date] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( fact_inspection ), REMOVEFILTERS ( 'dim_mine' ) ) )\nVAR fyYear = IF ( MONTH ( asOf ) >= 4, YEAR ( asOf ), YEAR ( asOf ) - 1 )\nVAR s = DATE ( fyYear, 4, 1 )\nVAR ty = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR tyAll = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( 'dim_mine' ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR ly = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= EDATE ( s, -12 ), fact_inspection[inspection_date] < EDATE ( TODAY (), -12 ) + 1 )\nVAR elapsed = DIVIDE ( asOf - s + 1, DATE ( fyYear + 1, 4, 1 ) - s )\nVAR target = [Inspections Service Plan Target]\nVAR byRegion = ISFILTERED ( dim_mine[mine_region_desc] )\nVAR region = COALESCE ( SELECTEDVALUE ( dim_mine[mine_region_desc] ), \"Unassigned\" )\nVAR dlt = COALESCE ( ty, 0 ) - COALESCE ( ly, 0 ) VAR who = IF ( byRegion, IF ( region = \"Unassigned\", \"with no region, \", \"in \" & region & \", \" ), \"inspections this fiscal year, \" ) RETURN who & IF ( ISBLANK ( ly ), \"no comparison with last year\", IF ( dlt = 0, \"the same as this point last year\", FORMAT ( ABS ( dlt ), \"#,0\" ) & IF ( dlt > 0, \" more\", \" fewer\" ) & \" than this point last year\" ) )"
+        },
+        {
+          "name": "MDP Insp Context",
+          "dataType": "Text",
+          "expression": "VAR asOf = INT ( CALCULATE ( MAX ( fact_inspection[inspection_date] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( fact_inspection ), REMOVEFILTERS ( 'dim_mine' ) ) )\nVAR fyYear = IF ( MONTH ( asOf ) >= 4, YEAR ( asOf ), YEAR ( asOf ) - 1 )\nVAR s = DATE ( fyYear, 4, 1 )\nVAR ty = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR tyAll = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( 'dim_mine' ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR ly = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= EDATE ( s, -12 ), fact_inspection[inspection_date] < EDATE ( TODAY (), -12 ) + 1 )\nVAR elapsed = DIVIDE ( asOf - s + 1, DATE ( fyYear + 1, 4, 1 ) - s )\nVAR target = [Inspections Service Plan Target]\nVAR byRegion = ISFILTERED ( dim_mine[mine_region_desc] )\nVAR region = COALESCE ( SELECTEDVALUE ( dim_mine[mine_region_desc] ), \"Unassigned\" )\nRETURN IF ( byRegion, FORMAT ( DIVIDE ( ty, tyAll ), \"0%\" ) & \" of BC's \" & FORMAT ( tyAll, \"#,0\" ) & \" inspections. The 1,600 target is BC-wide.\", \"On pace for about \" & FORMAT ( [Enh Projected Year End], \"#,0\" ) & \" against the \" & FORMAT ( target, \"#,0\" ) & \" target.\" )"
+        },
+        {
+          "name": "MDP Insp Needed Label",
+          "dataType": "Text",
+          "expression": "VAR asOf = INT ( CALCULATE ( MAX ( fact_inspection[inspection_date] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( fact_inspection ), REMOVEFILTERS ( 'dim_mine' ) ) )\nVAR fyYear = IF ( MONTH ( asOf ) >= 4, YEAR ( asOf ), YEAR ( asOf ) - 1 )\nVAR s = DATE ( fyYear, 4, 1 )\nVAR ty = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR tyAll = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( 'dim_mine' ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR ly = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= EDATE ( s, -12 ), fact_inspection[inspection_date] < EDATE ( TODAY (), -12 ) + 1 )\nVAR elapsed = DIVIDE ( asOf - s + 1, DATE ( fyYear + 1, 4, 1 ) - s )\nVAR target = [Inspections Service Plan Target]\nVAR byRegion = ISFILTERED ( dim_mine[mine_region_desc] )\nVAR region = COALESCE ( SELECTEDVALUE ( dim_mine[mine_region_desc] ), \"Unassigned\" )\nRETURN IF ( byRegion, region & \": \" & FORMAT ( ty, \"#,0\" ), \"Needed by now: \" & FORMAT ( ROUND ( target * elapsed, 0 ), \"#,0\" ) )"
+        },
+        {
+          "name": "MDP Insp Target Label",
+          "dataType": "Text",
+          "expression": "VAR asOf = INT ( CALCULATE ( MAX ( fact_inspection[inspection_date] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( fact_inspection ), REMOVEFILTERS ( 'dim_mine' ) ) )\nVAR fyYear = IF ( MONTH ( asOf ) >= 4, YEAR ( asOf ), YEAR ( asOf ) - 1 )\nVAR s = DATE ( fyYear, 4, 1 )\nVAR ty = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR tyAll = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( 'dim_mine' ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR ly = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= EDATE ( s, -12 ), fact_inspection[inspection_date] < EDATE ( TODAY (), -12 ) + 1 )\nVAR elapsed = DIVIDE ( asOf - s + 1, DATE ( fyYear + 1, 4, 1 ) - s )\nVAR target = [Inspections Service Plan Target]\nVAR byRegion = ISFILTERED ( dim_mine[mine_region_desc] )\nVAR region = COALESCE ( SELECTEDVALUE ( dim_mine[mine_region_desc] ), \"Unassigned\" )\nRETURN IF ( byRegion, \"All of BC: \" & FORMAT ( tyAll, \"#,0\" ), \"Target \" & FORMAT ( target, \"#,0\" ) )"
+        },
+        {
+          "name": "MDP Insp Source",
+          "dataType": "Text",
+          "expression": "VAR asOf = INT ( CALCULATE ( MAX ( fact_inspection[inspection_date] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( fact_inspection ) ) )\nVAR fyYear = IF ( MONTH ( asOf ) >= 4, YEAR ( asOf ), YEAR ( asOf ) - 1 )\nVAR s = DATE ( fyYear, 4, 1 )\nVAR ty = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR ly = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= EDATE ( s, -12 ), fact_inspection[inspection_date] < EDATE ( TODAY (), -12 ) + 1 )\nVAR elapsed = DIVIDE ( asOf - s + 1, DATE ( fyYear + 1, 4, 1 ) - s )\nVAR target = [Inspections Service Plan Target]\nRETURN \"NRIS · as of \" & FORMAT ( asOf, \"d MMM yyyy\" )"
+        },
+        {
+          "name": "MDP Data As At Value",
+          "dataType": "Text",
+          "expression": "FORMAT ( CALCULATE ( MAX ( fact_inspection[inspection_date] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( fact_inspection ) ), \"d MMMM yyyy\" )"
+        },
+        {
+          "name": "MDP Next Refresh Value",
+          "dataType": "Text",
+          "expression": "FORMAT ( EOMONTH ( TODAY (), 0 ) + 1, \"d MMMM yyyy\" )"
+        },
+        {
+          "name": "MDP Last Refresh Text",
+          "dataType": "Text",
+          "expression": "\"Data current through \" & FORMAT ( CALCULATE ( MAX ( fact_inspection[inspection_date] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( fact_inspection ) ), \"d MMMM yyyy\" ) & \". Refreshed monthly until the pipeline runs daily.\""
+        },
+        {
+          "name": "MDP Insp Trust Label",
+          "dataType": "Text",
+          "expression": "VAR asOf = INT ( CALCULATE ( MAX ( fact_inspection[inspection_date] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( fact_inspection ) ) ) VAR behind = asOf < EOMONTH ( TODAY (), -2 ) + 1 RETURN IF ( behind, \"●  Provisional\", \"●  Promoted\" )"
+        },
+        {
+          "name": "MDP Insp Trust Fg",
+          "dataType": "Text",
+          "expression": "VAR asOf = INT ( CALCULATE ( MAX ( fact_inspection[inspection_date] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( fact_inspection ) ) ) VAR behind = asOf < EOMONTH ( TODAY (), -2 ) + 1 RETURN IF ( behind, \"#8A6100\", \"#1A5A96\" )"
+        },
+        {
+          "name": "MDP Insp Trust Bg",
+          "dataType": "Text",
+          "expression": "VAR asOf = INT ( CALCULATE ( MAX ( fact_inspection[inspection_date] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( fact_inspection ) ) ) VAR behind = asOf < EOMONTH ( TODAY (), -2 ) + 1 RETURN IF ( behind, \"#FEF1D8\", \"#E8F0F8\" )"
+        },
+        {
+          "name": "MDP Insp Axis Max",
+          "dataType": "Double",
+          "expression": "VAR asOf = INT ( CALCULATE ( MAX ( fact_inspection[inspection_date] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( fact_inspection ), REMOVEFILTERS ( 'dim_mine' ) ) )\nVAR fyYear = IF ( MONTH ( asOf ) >= 4, YEAR ( asOf ), YEAR ( asOf ) - 1 )\nVAR s = DATE ( fyYear, 4, 1 )\nVAR ty = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR tyAll = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( 'dim_mine' ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR ly = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), fact_inspection[inspection_date] >= EDATE ( s, -12 ), fact_inspection[inspection_date] < EDATE ( TODAY (), -12 ) + 1 )\nVAR elapsed = DIVIDE ( asOf - s + 1, DATE ( fyYear + 1, 4, 1 ) - s )\nVAR target = [Inspections Service Plan Target]\nVAR byRegion = ISFILTERED ( dim_mine[mine_region_desc] )\nVAR region = COALESCE ( SELECTEDVALUE ( dim_mine[mine_region_desc] ), \"Unassigned\" )\nRETURN IF ( byRegion, tyAll, target )",
+          "formatString": "#,0"
+        },
+        {
+          "name": "MDP Region Note",
+          "dataType": "Text",
+          "expression": "VAR asOf = INT ( CALCULATE ( MAX ( fact_inspection[inspection_date] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( fact_inspection ), REMOVEFILTERS ( 'dim_mine' ) ) )\nVAR s = DATE ( IF ( MONTH ( asOf ) >= 4, YEAR ( asOf ), YEAR ( asOf ) - 1 ), 4, 1 )\nVAR allBC = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( 'dim_mine' ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR withRegion = CALCULATE ( DISTINCTCOUNT ( fact_inspection[inspection_id] ), REMOVEFILTERS ( 'dim_date' ), REMOVEFILTERS ( 'dim_mine' ), NOT ISBLANK ( dim_mine[mine_region_desc] ), fact_inspection[inspection_date] >= s, fact_inspection[inspection_date] < asOf + 1 )\nVAR noRegion = allBC - withRegion\nRETURN \"Only the Inspections card follows the region for now. \" & FORMAT ( noRegion, \"#,0\" ) & \" inspections this year are not tied to a region and only count under All regions.\""
+        },
+        {
+          "name": "MDP All Regions Bg",
+          "dataType": "Text",
+          "expression": "IF ( ISFILTERED ( dim_mine[mine_region_desc] ), \"#FFFFFF\", \"#013366\" )"
+        },
+        {
+          "name": "MDP All Regions Border",
+          "dataType": "Text",
+          "expression": "IF ( ISFILTERED ( dim_mine[mine_region_desc] ), \"#C4CCD6\", \"#013366\" )"
+        },
+        {
+          "name": "MDP All Regions Fg",
+          "dataType": "Text",
+          "expression": "IF ( ISFILTERED ( dim_mine[mine_region_desc] ), \"#1F2328\", \"#FFFFFF\" )"
+        },
+        {
+          "name": "MDP Unassigned Bg",
+          "dataType": "Text",
+          "expression": "VAR isU = ISFILTERED ( dim_mine[mine_region_desc] ) && COUNTROWS ( VALUES ( dim_mine[mine_region_desc] ) ) = 1 && ISBLANK ( SELECTEDVALUE ( dim_mine[mine_region_desc] ) ) RETURN IF ( isU, \"#013366\", \"#FFFFFF\" )"
+        },
+        {
+          "name": "MDP Unassigned Border",
+          "dataType": "Text",
+          "expression": "VAR isU = ISFILTERED ( dim_mine[mine_region_desc] ) && COUNTROWS ( VALUES ( dim_mine[mine_region_desc] ) ) = 1 && ISBLANK ( SELECTEDVALUE ( dim_mine[mine_region_desc] ) ) RETURN IF ( isU, \"#013366\", \"#C4CCD6\" )"
+        },
+        {
+          "name": "MDP Unassigned Fg",
+          "dataType": "Text",
+          "expression": "VAR isU = ISFILTERED ( dim_mine[mine_region_desc] ) && COUNTROWS ( VALUES ( dim_mine[mine_region_desc] ) ) = 1 && ISBLANK ( SELECTEDVALUE ( dim_mine[mine_region_desc] ) ) RETURN IF ( isU, \"#FFFFFF\", \"#1F2328\" )"
+        }
+      ]
+    }
+  ]
+}
