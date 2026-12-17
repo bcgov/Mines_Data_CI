@@ -1,0 +1,145 @@
+table fact_mto_application_status
+	lineageTag: 67497ffd-f840-5cda-b8ef-81df35352d4e
+	sourceLineageTag: [gold].[fact_mto_application_status]
+
+	/// Rows in the status period table.
+	measure 'Status Periods' = COUNTROWS(fact_mto_application_status)
+		formatString: #,##0
+		displayFolder: MTO Status
+		lineageTag: 7de4c00c-8f1a-5dc4-9576-414b3a180c99
+
+	/// Applications that spent time in the status. Final statuses 1, 2 and 3 are left out.
+	measure 'Applications in Status' = CALCULATE(DISTINCTCOUNT(fact_mto_application_status[application_id]), fact_mto_application_status[is_final_status] = 0)
+		formatString: #,##0
+		displayFolder: MTO Status
+		lineageTag: 92fd6b3c-bce9-5fb0-819c-cfd78c477c71
+
+	/// Average days an application spent in the status. Days are summed per application first.
+	measure 'Avg Days in Status' = CALCULATE(AVERAGEX(SUMMARIZE(fact_mto_application_status, fact_mto_application_status[application_id], fact_mto_application_status[status_code]), CALCULATE(SUM(fact_mto_application_status[days_in_status]))), fact_mto_application_status[is_final_status] = 0)
+		formatString: #,##0
+		displayFolder: MTO Status
+		lineageTag: 7692ee2e-f81e-52c4-afe0-37281b875403
+
+	/// Median days an application spent in the status.
+	measure 'Median Days in Status' = CALCULATE(MEDIANX(SUMMARIZE(fact_mto_application_status, fact_mto_application_status[application_id], fact_mto_application_status[status_code]), CALCULATE(SUM(fact_mto_application_status[days_in_status]))), fact_mto_application_status[is_final_status] = 0)
+		formatString: #,##0
+		displayFolder: MTO Status
+		lineageTag: 03e2f11d-5ac3-5501-8136-7b9924a43fc6
+
+	/// Shortest time an application spent in the status.
+	measure 'Min Days in Status' = CALCULATE(MINX(SUMMARIZE(fact_mto_application_status, fact_mto_application_status[application_id], fact_mto_application_status[status_code]), CALCULATE(SUM(fact_mto_application_status[days_in_status]))), fact_mto_application_status[is_final_status] = 0)
+		formatString: #,##0
+		displayFolder: MTO Status
+		lineageTag: ef4c3096-8005-5c86-adbd-22e251f45283
+
+	/// Longest time an application spent in the status.
+	measure 'Max Days in Status' = CALCULATE(MAXX(SUMMARIZE(fact_mto_application_status, fact_mto_application_status[application_id], fact_mto_application_status[status_code]), CALCULATE(SUM(fact_mto_application_status[days_in_status]))), fact_mto_application_status[is_final_status] = 0)
+		formatString: #,##0
+		displayFolder: MTO Status
+		lineageTag: 0d4d8bfa-4c07-575f-a340-a324a0958bf1
+
+	column application_id
+		dataType: int64
+		formatString: 0
+		lineageTag: ba80df1b-4670-52d3-9e98-6e1d43d13f2f
+		sourceLineageTag: application_id
+		summarizeBy: none
+		sourceColumn: application_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_code
+		dataType: int64
+		formatString: 0
+		lineageTag: 7429b26d-f80d-5e34-aed6-a9ae6bdd1ec6
+		sourceLineageTag: status_code
+		summarizeBy: none
+		sourceColumn: status_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column application_status
+		dataType: string
+		lineageTag: 7011aa2d-023b-501a-98fe-ecfc85b678a1
+		sourceLineageTag: application_status
+		summarizeBy: none
+		sourceColumn: application_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column period_type
+		dataType: string
+		lineageTag: 6d76ea8d-cf9a-576e-a6ad-5e6848497c50
+		sourceLineageTag: period_type
+		summarizeBy: none
+		sourceColumn: period_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_start_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 06f8ea02-571d-58c0-b599-9cd5b665dc26
+		sourceLineageTag: status_start_date
+		summarizeBy: none
+		sourceColumn: status_start_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_start_date_key
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 65d35b7f-1895-5086-bf36-0fcc5f7f1dd9
+		sourceLineageTag: status_start_date_key
+		summarizeBy: none
+		sourceColumn: status_start_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_end_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: abe8e3a3-dfdd-5039-884f-f26e31e22ea1
+		sourceLineageTag: status_end_date
+		summarizeBy: none
+		sourceColumn: status_end_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_in_status
+		dataType: decimal
+		formatString: #,##0.0
+		lineageTag: ef81135b-3bf5-59ae-9874-35c83a55f58e
+		sourceLineageTag: days_in_status
+		summarizeBy: none
+		sourceColumn: days_in_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_final_status
+		dataType: int64
+		formatString: 0
+		lineageTag: c34762ca-7d3e-5f47-ba28-2d2d2c65dfbb
+		sourceLineageTag: is_final_status
+		summarizeBy: none
+		sourceColumn: is_final_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column built_date
+		dataType: dateTime
+		formatString: Short Date
+		isHidden
+		lineageTag: 299df4b1-ffa7-5bdb-b8cf-e4abdfe85ea7
+		sourceLineageTag: built_date
+		summarizeBy: none
+		sourceColumn: built_date
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_mto_application_status = entity
+		mode: directLake
+		source
+			entityName: fact_mto_application_status
+			schemaName: gold
+			expressionSource: 'DirectLake - lh_gold'

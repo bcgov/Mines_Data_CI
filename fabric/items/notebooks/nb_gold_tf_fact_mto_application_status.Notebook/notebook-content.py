@@ -73,6 +73,7 @@ spark.table("silver.mta_application_status_code").createOrReplaceTempView("mto_a
 
 print("notebook:", NOTEBOOK_NAME, "-> target:", TARGET_TABLE)
 print("mta_appli_event source rows:", spark.table("mto_app_evt").count())
+print("mta_event rows:", spark.table("mto_event").count(), "| distinct events:", spark.table("mto_event").select("event_number_id").distinct().count())
 
 # METADATA ********************
 
@@ -106,19 +107,30 @@ status AS (
            MAX(TRIM(description))               AS application_status
     FROM mto_app_status GROUP BY CAST(application_status_code AS INT)
 ),
+-- one row per event and per application event: the raw load can land the same row twice
+evt AS (
+    SELECT CAST(event_number_id AS BIGINT) AS event_number_id,
+           MAX(effective_date) AS effective_date, MAX(committed_ind) AS committed_ind
+    FROM mto_event GROUP BY CAST(event_number_id AS BIGINT)
+),
+app_evt AS (
+    SELECT DISTINCT CAST(application_id AS BIGINT)              AS application_id,
+                    CAST(event_number_id AS BIGINT)             AS event_number_id,
+                    CAST(application_status_code_new AS INT)    AS status_new,
+                    CAST(application_status_code_old AS INT)    AS status_old
+    FROM mto_app_evt
+),
 committed_events AS (
     SELECT a.application_id, a.submission_date,
-           CAST(ae.event_number_id AS BIGINT)             AS event_number_id,
-           CAST(ae.application_status_code_new AS INT)    AS status_new,
-           CAST(ae.application_status_code_old AS INT)    AS status_old,
+           ae.event_number_id, ae.status_new, ae.status_old,
            e.effective_date,
            ROW_NUMBER() OVER (PARTITION BY a.application_id
-                              ORDER BY e.effective_date, CAST(ae.event_number_id AS BIGINT)) AS event_sequence,
+                              ORDER BY e.effective_date, ae.event_number_id) AS event_sequence,
            LEAD(e.effective_date) OVER (PARTITION BY a.application_id
-                              ORDER BY e.effective_date, CAST(ae.event_number_id AS BIGINT)) AS next_effective_date
+                              ORDER BY e.effective_date, ae.event_number_id) AS next_effective_date
     FROM app a
-    JOIN mto_app_evt ae ON a.application_id = CAST(ae.application_id AS BIGINT)
-    JOIN mto_event e    ON CAST(ae.event_number_id AS BIGINT) = CAST(e.event_number_id AS BIGINT)
+    JOIN app_evt ae ON a.application_id = ae.application_id
+    JOIN evt e      ON ae.event_number_id = e.event_number_id
     WHERE e.committed_ind = 'Y'
 ),
 periods AS (

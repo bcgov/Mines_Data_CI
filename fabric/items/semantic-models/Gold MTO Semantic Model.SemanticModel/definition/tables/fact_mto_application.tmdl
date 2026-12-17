@@ -1,0 +1,306 @@
+table fact_mto_application
+	lineageTag: 4c217a06-da0d-57c7-8d41-3f26c026bdf9
+	sourceLineageTag: [gold].[fact_mto_application]
+
+	/// Applications with a tenure, leaving out tenures linked to client 200140. Counted by submission date.
+	measure 'Applications Received' = CALCULATE(COUNTROWS(fact_mto_application), fact_mto_application[has_tenure] = 1, fact_mto_application[is_excluded] = 0)
+		formatString: #,##0
+		displayFolder: MTO Applications
+		lineageTag: 34bed275-c7ff-5121-b234-3fa8e1a82a14
+
+	/// Received applications that have a decision event (MBAPR, MCD, PBAPR or PCD). Counted by submission date.
+	measure 'Applications Processed' = CALCULATE([Applications Received], fact_mto_application[is_processed] = 1)
+		formatString: #,##0
+		displayFolder: MTO Applications
+		lineageTag: df22282c-f7df-5bbb-8c57-805502580f0d
+
+	/// Applications counted by the date of their decision (use with dim_date).
+	measure 'Application Decisions' = CALCULATE([Applications Received], NOT ISBLANK(fact_mto_application[decision_date_key]), USERELATIONSHIP(fact_mto_application[decision_date_key], dim_date[full_date]))
+		formatString: #,##0
+		displayFolder: MTO Applications
+		lineageTag: c74f7f32-23d7-52ca-9732-745d5f5ccd56
+
+	/// Backlog at the end of the selected period: submitted on or before that day and not decided by then.
+	measure 'Applications In Progress' = VAR d = MIN(MAX(dim_date[full_date]), TODAY()) RETURN CALCULATE([Applications Received], REMOVEFILTERS(dim_date), fact_mto_application[submission_date_key] <= d, ISBLANK(fact_mto_application[decision_date_key]) || fact_mto_application[decision_date_key] > d)
+		formatString: #,##0
+		displayFolder: MTO Applications
+		lineageTag: af51cbec-d298-580d-b50d-690e090007c9
+
+	/// Backlog at the end of the month before the selected period.
+	measure 'Applications In Progress Prior Month' = VAR d = EOMONTH(MIN(MAX(dim_date[full_date]), TODAY()), -1) RETURN CALCULATE([Applications Received], REMOVEFILTERS(dim_date), fact_mto_application[submission_date_key] <= d, ISBLANK(fact_mto_application[decision_date_key]) || fact_mto_application[decision_date_key] > d)
+		formatString: #,##0
+		displayFolder: MTO Applications
+		lineageTag: 4ef7f0eb-60fc-5ced-aaa6-93b7346825cf
+
+	/// Change in backlog against the end of the prior month.
+	measure 'Backlog Change' = [Applications In Progress] - [Applications In Progress Prior Month]
+		formatString: +#,##0;-#,##0;0
+		displayFolder: MTO Applications
+		lineageTag: 4c7d081e-1161-57f0-a6eb-c68465e20468
+
+	/// Backlog change as a share of the prior month's backlog.
+	measure '% Backlog Change' = DIVIDE([Backlog Change], [Applications In Progress Prior Month])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: MTO Applications
+		lineageTag: 44e5c25d-62c7-520d-9a31-bf243416a542
+
+	/// Applications not in a final status (1, 2 or 3) right now. Use with open_age_bucket for the backlog by age.
+	measure 'Open Applications' = CALCULATE(COUNTROWS(fact_mto_application), fact_mto_application[is_excluded] = 0, fact_mto_application[is_open] = 1, NOT ISBLANK(fact_mto_application[submission_date_key]))
+		formatString: #,##0
+		displayFolder: MTO Applications
+		lineageTag: 89ef752a-0d02-58f9-b9ef-08267836b516
+
+	/// Median days from submission to decision, by decision date.
+	measure 'Median Days to Decision' = CALCULATE(MEDIANX(FILTER(fact_mto_application, NOT ISBLANK(fact_mto_application[decision_date])), fact_mto_application[days_to_decision]), fact_mto_application[has_tenure] = 1, fact_mto_application[is_excluded] = 0, USERELATIONSHIP(fact_mto_application[decision_date_key], dim_date[full_date]))
+		formatString: #,##0.0
+		displayFolder: MTO Applications
+		lineageTag: 380e906d-fd95-5704-9a29-60455d8fc4c1
+
+	/// Processed applications decided within 120 days of submission.
+	measure 'Processed Within 120 Days' = CALCULATE([Applications Processed], fact_mto_application[days_to_decision] <= 120)
+		formatString: #,##0
+		displayFolder: MTO Applications
+		lineageTag: 966b1f9d-c696-5e22-8c1f-24e3be742c01
+
+	/// Share of processed applications decided within 120 days. Counted by submission date.
+	measure '% Resolved Within 120 Days' = DIVIDE([Processed Within 120 Days], [Applications Processed])
+		formatString: 0.0%
+		displayFolder: MTO Applications
+		lineageTag: 86644f30-075c-531e-bc25-8b9dd0655524
+
+	/// All received applications, ignoring the date filter.
+	measure 'Applications Received (Since Inception)' = CALCULATE([Applications Received], REMOVEFILTERS(dim_date))
+		formatString: #,##0
+		displayFolder: MTO Applications
+		lineageTag: c08f3eaf-8113-5f81-8e11-d4ae45fe7c4a
+
+	/// All processed applications, ignoring the date filter.
+	measure 'Applications Processed (Since Inception)' = CALCULATE([Applications Processed], REMOVEFILTERS(dim_date))
+		formatString: #,##0
+		displayFolder: MTO Applications
+		lineageTag: f00f2c4d-f382-5eac-90d5-300acda3d074
+
+	/// Share decided within 120 days, all time.
+	measure '% Resolved Within 120 Days (Since Inception)' = CALCULATE([% Resolved Within 120 Days], REMOVEFILTERS(dim_date))
+		formatString: 0.0%
+		displayFolder: MTO Applications
+		lineageTag: cdff5e16-5a38-5b83-ac2b-37e22397b5e8
+
+	/// Applications submitted since 1 April of the current fiscal year.
+	measure 'Applications Received (Current Fiscal)' = VAR fy = DATE(YEAR(TODAY()) - IF(MONTH(TODAY()) < 4, 1, 0), 4, 1) RETURN CALCULATE([Applications Received], REMOVEFILTERS(dim_date), fact_mto_application[submission_date_key] >= fy)
+		formatString: #,##0
+		displayFolder: MTO Applications
+		lineageTag: 425d8bfb-4506-57bf-8d4f-6f88aa515363
+
+	/// Share decided within 120 days, for applications submitted this fiscal year.
+	measure '% Resolved Within 120 Days (Current Fiscal)' = VAR fy = DATE(YEAR(TODAY()) - IF(MONTH(TODAY()) < 4, 1, 0), 4, 1) RETURN CALCULATE([% Resolved Within 120 Days], REMOVEFILTERS(dim_date), fact_mto_application[submission_date_key] >= fy)
+		formatString: 0.0%
+		displayFolder: MTO Applications
+		lineageTag: 6c47b3f7-171d-5a5c-9589-9d59aabd04a5
+
+	column application_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 482817d3-b882-556a-bde9-b95cca089d39
+		sourceLineageTag: application_id
+		summarizeBy: none
+		sourceColumn: application_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column tenure_number_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 0d9b5145-caaf-5f0c-9102-40daf89a5c08
+		sourceLineageTag: tenure_number_id
+		summarizeBy: none
+		sourceColumn: tenure_number_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column tenure_type
+		dataType: string
+		lineageTag: 3a4ce14e-c04c-545f-91c6-39b1f93efe01
+		sourceLineageTag: tenure_type
+		summarizeBy: none
+		sourceColumn: tenure_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column application_status_code
+		dataType: int64
+		formatString: 0
+		lineageTag: 7abb6a64-0af6-584b-8f02-703a7dd118a2
+		sourceLineageTag: application_status_code
+		summarizeBy: none
+		sourceColumn: application_status_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column application_status
+		dataType: string
+		lineageTag: 43aafd71-93b9-5973-bed5-fb247308ad41
+		sourceLineageTag: application_status
+		summarizeBy: none
+		sourceColumn: application_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column submission_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 3e523943-87d5-5b5e-8b56-b4df490607be
+		sourceLineageTag: submission_date
+		summarizeBy: none
+		sourceColumn: submission_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column submission_date_key
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: c44b36a3-7c8b-5565-85b0-038f18e357e4
+		sourceLineageTag: submission_date_key
+		summarizeBy: none
+		sourceColumn: submission_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column decision_event_number_id
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 3cce2253-9178-5d83-97ef-c19b3bfe7683
+		sourceLineageTag: decision_event_number_id
+		summarizeBy: none
+		sourceColumn: decision_event_number_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column decision_event_type_code
+		dataType: string
+		lineageTag: 30bd268e-730e-5680-851c-508bff6f8bf6
+		sourceLineageTag: decision_event_type_code
+		summarizeBy: none
+		sourceColumn: decision_event_type_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column decision_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: bbcc46a8-d287-5f66-9f2c-a0ac12a7827d
+		sourceLineageTag: decision_date
+		summarizeBy: none
+		sourceColumn: decision_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column decision_date_key
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: e8824263-3937-55b4-8bdb-c7292131e5c8
+		sourceLineageTag: decision_date_key
+		summarizeBy: none
+		sourceColumn: decision_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_processed
+		dataType: int64
+		formatString: 0
+		lineageTag: 4ea38707-8de4-57a2-99d5-6f3fffa7ed99
+		sourceLineageTag: is_processed
+		summarizeBy: none
+		sourceColumn: is_processed
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_to_decision
+		dataType: decimal
+		formatString: #,##0.0
+		lineageTag: 202f37ff-95cc-5a76-b500-d8e362d4d31e
+		sourceLineageTag: days_to_decision
+		summarizeBy: none
+		sourceColumn: days_to_decision
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_open
+		dataType: int64
+		formatString: 0
+		lineageTag: 71f97440-50be-50bb-99cc-e3bac076c43d
+		sourceLineageTag: is_open
+		summarizeBy: none
+		sourceColumn: is_open
+
+		annotation SummarizationSetBy = Automatic
+
+	column open_age_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 525aba6f-de8e-55fd-888c-317bff93dab6
+		sourceLineageTag: open_age_days
+		summarizeBy: none
+		sourceColumn: open_age_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column open_age_bucket
+		dataType: string
+		lineageTag: f23bcabc-6ee0-5659-b670-e07e30dbefc1
+		sourceLineageTag: open_age_bucket
+		summarizeBy: none
+		sourceColumn: open_age_bucket
+		sortByColumn: open_age_bucket_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column open_age_bucket_sort
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 8c312ca9-ca2a-56ef-a47a-9f391e95b26a
+		sourceLineageTag: open_age_bucket_sort
+		summarizeBy: none
+		sourceColumn: open_age_bucket_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_tenure
+		dataType: int64
+		formatString: 0
+		lineageTag: 653cf158-b969-5564-9457-1231f8db842f
+		sourceLineageTag: has_tenure
+		summarizeBy: none
+		sourceColumn: has_tenure
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_excluded
+		dataType: int64
+		formatString: 0
+		lineageTag: 4f468b38-8f87-5ba1-968b-1dcdc1604de8
+		sourceLineageTag: is_excluded
+		summarizeBy: none
+		sourceColumn: is_excluded
+
+		annotation SummarizationSetBy = Automatic
+
+	column built_date
+		dataType: dateTime
+		formatString: Short Date
+		isHidden
+		lineageTag: c5c45928-1f1a-5436-a4df-f5824c671955
+		sourceLineageTag: built_date
+		summarizeBy: none
+		sourceColumn: built_date
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_mto_application = entity
+		mode: directLake
+		source
+			entityName: fact_mto_application
+			schemaName: gold
+			expressionSource: 'DirectLake - lh_gold'
