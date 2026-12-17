@@ -26,7 +26,9 @@ No modules.
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
 | <a name="input_description"></a> [description](#input\_description) | Description of the Fabric Workspace. | `string` | `""` | no |
+| <a name="input_env"></a> [env](#input\_env) | Environment name appended as a suffix to the warehouse name (e.g. dev, test, prod). Empty string omits the suffix. | `string` | `""` | no |
 | <a name="input_fabric_warehouse"></a> [fabric\_warehouse](#input\_fabric\_warehouse) | Name of fabric warehouse. | `string` | `null` | no |
+| <a name="input_folder_id"></a> [folder\_id](#input\_folder\_id) | Optional Fabric workspace folder ID for the warehouse. | `string` | `null` | no |
 | <a name="input_instance_number"></a> [instance\_number](#input\_instance\_number) | Instance number for the resource. | `number` | `1` | no |
 | <a name="input_prefix"></a> [prefix](#input\_prefix) | Prefix for resource names. | `string` | n/a | yes |
 | <a name="input_project"></a> [project](#input\_project) | Project name. | `string` | n/a | yes |

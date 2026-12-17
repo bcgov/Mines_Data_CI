@@ -4735,3 +4735,54 @@ FROM MTA.MTA_APPLICATION',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
+
+
+-- -----------------------------------------------------------------------------
+-- MCCT (Mines Consultation and Collaboration Tracker, Dataverse).
+-- Loaded by pl_ingest_mcct, which reads Dataverse through a Fabric Dataverse
+-- connection (service principal). The MCCT environment (DEV/TEST/PROD) comes
+-- from that connection, swapped per Fabric environment in parameter.yml, so
+-- these rows are the same on every branch.
+-- source_entity is the Dataverse table logical name; source_query_template is
+-- FetchXML, not SQL. For incremental loads later, add a modifiedon filter:
+--   <filter><condition attribute="modifiedon" operator="ge" value="@from_date" />
+--           <condition attribute="modifiedon" operator="lt" value="@to_date" /></filter>
+-- -----------------------------------------------------------------------------
+EXEC [app].[usp_upsert_pipeline_control]
+    @pipeline_name = 'pl_ingest_mcct',
+    @source_system = 'mcct',
+    @source_entity = 'kpmg_applications',
+    @source_connection_string = NULL,
+    @key_vault_url = 'https://mines-fabric-kv01.vault.azure.net',
+    @target_schema = 'raw/parquet',
+    @target_table = 'kpmg_applications',
+    @source_query_template = '<fetch>
+  <entity name="kpmg_applications">
+    <all-attributes />
+  </entity>
+</fetch>',
+    @watermark_column = '',
+    @primary_key = 'kpmg_applicationsid',
+    @load_type = 'FULL',
+    @load_frequency = NULL,
+    @priority = 100,
+    @dependency_on = NULL;
+EXEC [app].[usp_upsert_pipeline_control]
+    @pipeline_name = 'pl_ingest_mcct',
+    @source_system = 'mcct',
+    @source_entity = 'kpmg_consultation',
+    @source_connection_string = NULL,
+    @key_vault_url = 'https://mines-fabric-kv01.vault.azure.net',
+    @target_schema = 'raw/parquet',
+    @target_table = 'kpmg_consultation',
+    @source_query_template = '<fetch>
+  <entity name="kpmg_consultation">
+    <all-attributes />
+  </entity>
+</fetch>',
+    @watermark_column = '',
+    @primary_key = 'kpmg_consultationid',
+    @load_type = 'FULL',
+    @load_frequency = NULL,
+    @priority = 200,
+    @dependency_on = NULL;
