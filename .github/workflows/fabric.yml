@@ -155,11 +155,6 @@ jobs:
           SQL_ENDPOINT_ID=$(jq -r '[.resources[] | select(.type=="fabric_lakehouse") | .instances[0].attributes.properties.sql_endpoint_properties.id] | first // empty' "$STATE")
           SQL_ENDPOINT_HOST=$(jq -r '[.resources[] | select(.type=="fabric_lakehouse") | .instances[0].attributes.properties.sql_endpoint_properties.connection_string] | first // empty' "$STATE")
           WAREHOUSE_NAME=$(jq -r '[.resources[] | select(.type=="fabric_warehouse") | .instances[0].attributes.display_name] | first // empty' "$STATE")
-          MCCT_CONNECTION_ID=$(jq -r '.outputs.mcct_dataverse_connection_id.value // empty' "$STATE")
-          if [[ ! "$MCCT_CONNECTION_ID" =~ $GUID_RE ]]; then
-            echo "::warning::No MCCT Dataverse connection id in $STATE (got '$MCCT_CONNECTION_ID'). Run Terraform Apply first; pl_ingest_mcct keeps its placeholder connection until then."
-            MCCT_CONNECTION_ID="dcdcdcdc-0000-4000-8000-00000000dc01"
-          fi
 
           for pair in "WORKSPACE_ID:$WORKSPACE_ID" "LAKEHOUSE_ID:$LAKEHOUSE_ID" "SQL_ENDPOINT_ID:$SQL_ENDPOINT_ID"; do
             name="${pair%%:*}"; value="${pair#*:}"
@@ -181,14 +176,12 @@ jobs:
             echo "sql_endpoint_host_lower=$(echo "$SQL_ENDPOINT_HOST" | tr '[:upper:]' '[:lower:]')"
             echo "sql_endpoint_host_upper=$(echo "$SQL_ENDPOINT_HOST" | tr '[:lower:]' '[:upper:]')"
             echo "warehouse_name=$WAREHOUSE_NAME"
-            echo "mcct_connection_id=$MCCT_CONNECTION_ID"
           } >> $GITHUB_OUTPUT
 
           echo "Workspace      : $WORKSPACE_ID"
           echo "Lakehouse      : $LAKEHOUSE_NAME ($LAKEHOUSE_ID)"
           echo "SQL endpoint   : $SQL_ENDPOINT_ID"
           echo "Warehouse      : $WAREHOUSE_NAME"
-          echo "MCCT connection: $MCCT_CONNECTION_ID"
 
       # ── Render the parameter file for this environment ───────────────────────
 
@@ -201,7 +194,6 @@ jobs:
           SQL_ENDPOINT_HOST_LOWER: ${{ steps.fabric.outputs.sql_endpoint_host_lower }}
           SQL_ENDPOINT_HOST_UPPER: ${{ steps.fabric.outputs.sql_endpoint_host_upper }}
           WAREHOUSE_NAME:          ${{ steps.fabric.outputs.warehouse_name }}
-          MCCT_CONNECTION_ID:      ${{ steps.fabric.outputs.mcct_connection_id }}
         run: |
           envsubst < fabric/parameter.yml.tpl > "${ITEMS_DIR}/parameter.yml"
           echo "--- rendered parameter.yml -------------------------------------"
