@@ -175,6 +175,9 @@ jobs:
             echo "Formatting changes detected"
           fi
 
+      # No "[skip ci]" in these bot commits: when one is the PR's last commit,
+      # GitHub also skips the merge event, so Terraform Apply never runs.
+      # Pushes made with GITHUB_TOKEN don't start workflows anyway.
       - name: Commit and push format changes
         if: steps.fmt-changed.outputs.changed == 'true'
         run: |
@@ -184,7 +187,7 @@ jobs:
           git pull --rebase origin ${{ github.event.pull_request.head.ref }}
           git stash pop
           git add -u
-          git commit -m "fmt: auto-format Terraform files [skip ci]"
+          git commit -m "fmt: auto-format Terraform files"
           git push
 
       - name: Comment on PR (format)
@@ -282,7 +285,7 @@ jobs:
           git pull --rebase origin ${{ github.event.pull_request.head.ref }}
           git stash pop
           git add -u
-          git commit -m "docs: auto-update Terraform documentation [skip ci]"
+          git commit -m "docs: auto-update Terraform documentation"
           git push
 
       - name: Comment on PR (docs)
