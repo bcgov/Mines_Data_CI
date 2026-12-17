@@ -1,5 +1,5 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# Fabric Connection — PostgreSQL, Oracle, or Warehouse
+# Fabric Connection — PostgreSQL, Oracle, Warehouse, or Dataverse
 #
 # Creates the Fabric connection via REST API on first apply.
 # The connection ID is fetched on every apply via an external data source
@@ -7,6 +7,11 @@
 #
 # State contains: connection ID (just a GUID)
 # State does NOT contain: SP credentials, passwords, or other secrets
+#
+# Dataverse connections authenticate as the deployment service principal
+# (ARM_CLIENT_ID / ARM_CLIENT_SECRET / ARM_TENANT_ID). The credentials are
+# added to the request inside the provisioner, from the runner environment,
+# so they never pass through Terraform variables, the plan, or state.
 # ─────────────────────────────────────────────────────────────────────────────
 
 terraform {
@@ -30,7 +35,7 @@ locals {
       type            = "PostgreSQL"
       creation_method = "PostgreSql"
       parameters = [
-        { dataType = "Text", name = "server",   value = var.server != null ? var.server : "" },
+        { dataType = "Text", name = "server", value = var.server != null ? var.server : "" },
         { dataType = "Text", name = "database", value = var.database != null ? var.database : "" }
       ]
     }
@@ -39,7 +44,7 @@ locals {
       creation_method = "Oracle.Database"
       parameters = concat(
         [
-          { dataType = "Text", name = "server",   value = var.server != null ? var.server : "" },
+          { dataType = "Text", name = "server", value = var.server != null ? var.server : "" },
           { dataType = "Text", name = "database", value = var.database != null ? var.database : "" }
         ],
         var.port != null ? [{ dataType = "Text", name = "port", value = tostring(var.port) }] : []
@@ -49,10 +54,29 @@ locals {
       type            = "SQL"
       creation_method = "SQL"
       parameters = [
-        { dataType = "Text", name = "server",   value = var.server != null ? var.server : "" },
+        { dataType = "Text", name = "server", value = var.server != null ? var.server : "" },
         { dataType = "Text", name = "database", value = var.database != null ? var.database : "" }
       ]
     }
+    # server = environment host only, e.g. org.crm3.dynamics.com (no https://, no
+    # /api/data/v9.2). Type and creation method can be overridden if the tenant's
+    # GET /v1/connections/supportedConnectionTypes lists Dataverse differently.
+    Dataverse = {
+      type            = var.dataverse_connection_type
+      creation_method = var.dataverse_creation_method
+      parameters = [
+        { dataType = "Text", name = "server", value = var.server != null ? trimsuffix(replace(replace(var.server, "https://", ""), "/api/data/v9.2", ""), "/") : "" }
+      ]
+    }
+  }
+
+  # Placeholder only: the provisioner swaps in the deployment SP's id, secret
+  # and tenant from the runner environment before the POST.
+  service_principal_credentials = {
+    credentialType           = "ServicePrincipal"
+    tenantId                 = "__ARM_TENANT_ID__"
+    servicePrincipalClientId = "__ARM_CLIENT_ID__"
+    servicePrincipalSecret   = "__ARM_CLIENT_SECRET__"
   }
 
   connector = local.connector_map[var.connection_type]
@@ -72,7 +96,23 @@ locals {
       skipTestConnection   = var.skip_test_connection
       credentials          = { credentialType = "WorkspaceIdentity" }
     }
-  }) : jsonencode({
+    }) : var.connection_type == "Dataverse" ? jsonencode({
+    displayName      = var.display_name
+    connectivityType = var.connectivity_type
+    privacyLevel     = var.privacy_level
+    gatewayId        = var.connectivity_type != "ShareableCloud" ? var.gateway_id : null
+    connectionDetails = {
+      type           = local.connector.type
+      creationMethod = local.connector.creation_method
+      parameters     = local.connector.parameters
+    }
+    credentialDetails = {
+      singleSignOnType     = "None"
+      connectionEncryption = "NotEncrypted"
+      skipTestConnection   = var.skip_test_connection
+      credentials          = local.service_principal_credentials
+    }
+    }) : jsonencode({
     displayName      = var.display_name
     connectivityType = var.connectivity_type
     privacyLevel     = var.privacy_level
@@ -105,7 +145,7 @@ resource "null_resource" "fabric_connection" {
   }
 
   provisioner "local-exec" {
-    command = <<-BASH
+    command     = <<-BASH
       set -e
 
       az login --service-principal \
@@ -131,11 +171,22 @@ print(match[0]['id'] if match else '')
       if [ -n "$EXISTING" ]; then
         echo "Connection exists: $EXISTING"
       else
-        RESPONSE=$(curl -s -X POST \
+        # Swap the service principal placeholders (Dataverse only) for the
+        # runner's credentials. Python reads them from the environment so the
+        # secret never appears in the command line or Terraform output.
+        BODY=$(printf '%s' '${local.request_body}' | python3 -c "
+import sys,os,json
+b=sys.stdin.read()
+for k in ('ARM_TENANT_ID','ARM_CLIENT_ID','ARM_CLIENT_SECRET'):
+    b=b.replace('__'+k+'__', json.dumps(os.environ.get(k,''))[1:-1])
+sys.stdout.write(b)
+")
+        RESPONSE=$(printf '%s' "$BODY" | curl -s -X POST \
           -H "Authorization: Bearer $TOKEN" \
           -H "Content-Type: application/json" \
-          -d '${local.request_body}' \
+          --data-binary @- \
           "https://api.fabric.microsoft.com/v1/connections")
+        unset BODY
         CONNECTION_ID=$(echo "$RESPONSE" | python3 -c "
 import sys,json
 data=json.load(sys.stdin)
@@ -143,7 +194,20 @@ cid=data.get('id',data.get('connectionId',''))
 if not cid:
     print('ERROR: '+json.dumps(data),file=sys.stderr); sys.exit(1)
 print(cid)
-")
+") || {
+          if [ "${var.connection_type}" = "Dataverse" ]; then
+            echo "Dataverse-like types this tenant supports (set dataverse_connection_type / dataverse_creation_method to match):" >&2
+            curl -s -H "Authorization: Bearer $TOKEN" \
+              "https://api.fabric.microsoft.com/v1/connections/supportedConnectionTypes?showAllCreationMethods=true" | \
+              python3 -c "
+import sys,json
+for t in json.load(sys.stdin).get('value',[]):
+    if any(k in t.get('type','').lower() for k in ('dataverse','commondataservice','dynamics')):
+        print(' ', t['type'], [m.get('name') for m in t.get('creationMethods',[])], t.get('supportedCredentialTypes'))
+" >&2 || true
+          fi
+          exit 1
+        }
         echo "Created: $CONNECTION_ID"
       fi
     BASH
@@ -151,8 +215,8 @@ print(cid)
   }
 
   provisioner "local-exec" {
-    when    = destroy
-    command = <<-BASH
+    when        = destroy
+    command     = <<-BASH
       set -e
       az login --service-principal \
         --username "$ARM_CLIENT_ID" \
@@ -207,7 +271,7 @@ resource "null_resource" "connection_role_assignment" {
   }
 
   provisioner "local-exec" {
-    command = <<-BASH
+    command     = <<-BASH
       set -e
       CONNECTION_ID="${data.external.connection_id.result.id}"
       [ -z "$CONNECTION_ID" ] && echo "No connection ID — skipping" && exit 0
