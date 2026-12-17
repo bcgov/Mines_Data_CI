@@ -5,6 +5,8 @@
 #   pl_ingest_mds ─┐
 #                  ├─(Completed)─► pl_bronze_to_gold
 #   pl_ingest_mto ─┘                (bronze → silver → gold → model refresh)
+#   pl_ingest_mcct   (MCCT Dataverse → Files/raw only; nothing downstream yet,
+#                     so Bronze_To_Gold does not wait for it)
 #
 # Both ingest pipelines run in parallel. pl_bronze_to_gold starts when BOTH
 # have finished, whatever their status ("Completed", not "Succeeded"):
@@ -44,6 +46,18 @@ locals {
       policy      = { secureInput = false }
       typeProperties = {
         pipeline         = { referenceName = module.pipeline_raw_to_bronze_mto.pipeline_id, type = "PipelineReference" }
+        waitOnCompletion = true
+        parameters       = {}
+      }
+    },
+    {
+      name        = "Ingest_MCCT"
+      type        = "ExecutePipeline"
+      description = "MCCT Dataverse -> Files/raw (pl_ingest_mcct)"
+      dependsOn   = []
+      policy      = { secureInput = false }
+      typeProperties = {
+        pipeline         = { referenceName = module.pipeline_raw_to_bronze_mcct.pipeline_id, type = "PipelineReference" }
         waitOnCompletion = true
         parameters       = {}
       }
