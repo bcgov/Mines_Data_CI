@@ -1,0 +1,110 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/reportExtension/1.0.0/schema.json",
+  "name": "extension",
+  "entities": [
+    {
+      "name": "fact_mto_application",
+      "measures": [
+        {
+          "name": "MCO Open All",
+          "dataType": "Double",
+          "expression": "CALCULATE ( [Open Applications], REMOVEFILTERS ( dim_date ) )",
+          "formatString": "#,##0"
+        },
+        {
+          "name": "MCO Age Color",
+          "dataType": "Text",
+          "expression": "SWITCH ( SELECTEDVALUE ( fact_mto_application[open_age_bucket] ), \"120+\", \"#CE3E39\", \"91-120\", \"#C46A00\", \"#38598A\" )"
+        },
+        {
+          "name": "MCO K1 Val",
+          "dataType": "Text",
+          "expression": "VAR p = [% Resolved Within 120 Days]\nRETURN IF ( ISBLANK ( p ), \"No decisions\", FORMAT ( p, \"0.0%\" ) )"
+        },
+        {
+          "name": "MCO K1 Ctx",
+          "dataType": "Text",
+          "expression": "\"Target 80%. \" & FORMAT ( [Processed Within 120 Days] + 0, \"#,##0\" ) & \" of \" & FORMAT ( [Applications Processed] + 0, \"#,##0\" ) & \" processed\""
+        },
+        {
+          "name": "MCO K2 Val",
+          "dataType": "Text",
+          "expression": "FORMAT ( CALCULATE ( [Open Applications], REMOVEFILTERS ( dim_date ) ) + 0, \"#,##0\" )"
+        },
+        {
+          "name": "MCO K2 Ctx",
+          "dataType": "Text",
+          "expression": "VAR c = CALCULATE ( [Backlog Change], REMOVEFILTERS ( dim_date ) )\nRETURN SWITCH ( TRUE (), ISBLANK ( c ) || c = 0, \"Same as the end of last month\", c > 0, \"Up \" & FORMAT ( c, \"#,##0\" ) & \" on the end of last month\", \"Down \" & FORMAT ( - c, \"#,##0\" ) & \" on the end of last month\" )"
+        },
+        {
+          "name": "MCO K3 Val",
+          "dataType": "Text",
+          "expression": "VAR d = MIN ( MAX ( dim_date[full_date] ), TODAY () )\nVAR s = DATE ( YEAR ( d ), MONTH ( d ), 1 )\nRETURN FORMAT ( CALCULATE ( [Applications Received], REMOVEFILTERS ( dim_date ), DATESBETWEEN ( dim_date[full_date], s, d ) ) + 0, \"#,##0\" ) & \" / \" & FORMAT ( CALCULATE ( [Application Decisions], REMOVEFILTERS ( dim_date ), DATESBETWEEN ( dim_date[full_date], s, d ) ) + 0, \"#,##0\" )"
+        },
+        {
+          "name": "MCO K3 Ctx",
+          "dataType": "Text",
+          "expression": "VAR d = MIN ( MAX ( dim_date[full_date] ), TODAY () )\nVAR s = DATE ( YEAR ( d ), MONTH ( d ), 1 )\nVAR r = CALCULATE ( [Applications Received], REMOVEFILTERS ( dim_date ), DATESBETWEEN ( dim_date[full_date], s, d ) ) + 0\nVAR p = CALCULATE ( [Application Decisions], REMOVEFILTERS ( dim_date ), DATESBETWEEN ( dim_date[full_date], s, d ) ) + 0\nRETURN \"In \" & FORMAT ( d, \"mmmm\" ) & \". Queue \" & SWITCH ( TRUE (), r > p, \"up \" & FORMAT ( r - p, \"#,##0\" ), r < p, \"down \" & FORMAT ( p - r, \"#,##0\" ), \"unchanged\" )"
+        },
+        {
+          "name": "MCO K4 Val",
+          "dataType": "Text",
+          "expression": "VAR t = FILTER ( ADDCOLUMNS ( VALUES ( fact_mto_application_status[application_status] ), \"@d\", [Avg Days in Status] ), NOT ISBLANK ( [@d] ) )\nVAR tp = TOPN ( 1, t, [@d], DESC )\nVAR v = MAXX ( tp, [@d] )\nRETURN IF ( ISBLANK ( v ), \"No data\", FORMAT ( v, \"#,##0\" ) & \" days\" )"
+        },
+        {
+          "name": "MCO K4 Ctx",
+          "dataType": "Text",
+          "expression": "VAR t = FILTER ( ADDCOLUMNS ( VALUES ( fact_mto_application_status[application_status] ), \"@d\", [Avg Days in Status] ), NOT ISBLANK ( [@d] ) )\nVAR tp = TOPN ( 1, t, [@d], DESC )\nRETURN MAXX ( tp, fact_mto_application_status[application_status] ) & \", on average\""
+        },
+        {
+          "name": "MCO K5 Val",
+          "dataType": "Text",
+          "expression": "VAR d = MIN ( MAX ( dim_date[full_date] ), TODAY () )\nVAR s = DATE ( YEAR ( d ), MONTH ( d ), 1 )\nRETURN FORMAT ( CALCULATE ( [Application Decisions], REMOVEFILTERS ( dim_date ), DATESBETWEEN ( dim_date[full_date], s, d ) ) + 0, \"#,##0\" )"
+        },
+        {
+          "name": "MCO K5 Ctx",
+          "dataType": "Text",
+          "expression": "VAR d = MIN ( MAX ( dim_date[full_date] ), TODAY () )\nVAR s = DATE ( YEAR ( d ), MONTH ( d ), 1 )\nVAR p = CALCULATE ( [Application Decisions], REMOVEFILTERS ( dim_date ), DATESBETWEEN ( dim_date[full_date], s, d ) ) + 0\nVAR q = CALCULATE ( [Application Decisions], REMOVEFILTERS ( dim_date ), DATESBETWEEN ( dim_date[full_date], EDATE ( s, -1 ), s - 1 ) ) + 0\nVAR prev = FORMAT ( EDATE ( s, -1 ), \"mmmm\" )\nRETURN FORMAT ( d, \"mmmm\" ) & \" so far. \" & SWITCH ( TRUE (), q = 0, \"None in \" & prev, p >= q, \"Up \" & FORMAT ( DIVIDE ( p - q, q ), \"0%\" ) & \" on \" & prev, \"Down \" & FORMAT ( DIVIDE ( q - p, q ), \"0%\" ) & \" on \" & prev )"
+        },
+        {
+          "name": "MCO Headline",
+          "dataType": "Text",
+          "expression": "VAR p = [% Resolved Within 120 Days]\nVAR o = CALCULATE ( [Open Applications], REMOVEFILTERS ( dim_date ) ) + 0\nRETURN IF ( ISBLANK ( p ), \"No decisions in this period. \", FORMAT ( p, \"0.0%\" ) & \" decided inside 120 days, \" & IF ( p >= 0.8, \"above\", \"short of\" ) & \" the 80% target. \" ) & FORMAT ( o, \"#,##0\" ) & \" applications are still open.\""
+        },
+        {
+          "name": "MCO Sub",
+          "dataType": "Text",
+          "expression": "VAR d = MIN ( MAX ( dim_date[full_date] ), TODAY () )\nRETURN \"Mineral and placer claim applications under the MCCF, \" & FORMAT ( MIN ( dim_date[full_date] ), \"d mmmm yyyy\" ) & \" to \" & FORMAT ( d, \"d mmmm yyyy\" ) & \". Dev test data, so the numbers do not match Metabase yet.\""
+        },
+        {
+          "name": "MCO RP Rec",
+          "dataType": "Double",
+          "expression": "VAR e = MIN ( CALCULATE ( MAX ( dim_date[full_date] ), ALLSELECTED ( dim_date ) ), TODAY () )\nVAR s = EDATE ( DATE ( YEAR ( e ), MONTH ( e ), 1 ), -11 )\nRETURN IF ( MAX ( dim_date[full_date] ) >= s && MIN ( dim_date[full_date] ) <= e, [Applications Received] + 0 )",
+          "formatString": "#,##0"
+        },
+        {
+          "name": "MCO RP Dec",
+          "dataType": "Double",
+          "expression": "VAR e = MIN ( CALCULATE ( MAX ( dim_date[full_date] ), ALLSELECTED ( dim_date ) ), TODAY () )\nVAR s = EDATE ( DATE ( YEAR ( e ), MONTH ( e ), 1 ), -11 )\nRETURN IF ( MAX ( dim_date[full_date] ) >= s && MIN ( dim_date[full_date] ) <= e, [Application Decisions] + 0 )",
+          "formatString": "#,##0"
+        },
+        {
+          "name": "MCO RP Foot",
+          "dataType": "Text",
+          "expression": "VAR e = MIN ( CALCULATE ( MAX ( dim_date[full_date] ), ALLSELECTED ( dim_date ) ), TODAY () )\nVAR s = EDATE ( DATE ( YEAR ( e ), MONTH ( e ), 1 ), -11 )\nVAR r = CALCULATE ( [Applications Received], REMOVEFILTERS ( dim_date ), DATESBETWEEN ( dim_date[full_date], s, e ) ) + 0\nVAR p = CALCULATE ( [Application Decisions], REMOVEFILTERS ( dim_date ), DATESBETWEEN ( dim_date[full_date], s, e ) ) + 0\nRETURN \"Since \" & FORMAT ( s, \"d mmmm yyyy\" ) & \": \" & FORMAT ( r, \"#,##0\" ) & \" in and \" & FORMAT ( p, \"#,##0\" ) & \" out.\""
+        },
+        {
+          "name": "MCO Age Foot",
+          "dataType": "Text",
+          "expression": "VAR a = CALCULATE ( [Open Applications], REMOVEFILTERS ( dim_date ), fact_mto_application[open_age_bucket] = \"120+\" ) + 0\nVAR b = CALCULATE ( [Open Applications], REMOVEFILTERS ( dim_date ), fact_mto_application[open_age_bucket] = \"91-120\" ) + 0\nRETURN FORMAT ( a, \"#,##0\" ) & \" are already past 120 days, and \" & FORMAT ( b, \"#,##0\" ) & \" more will pass it within a month if they don't move.\""
+        },
+        {
+          "name": "MCO Date In Range",
+          "dataType": "Double",
+          "expression": "VAR d = MAX ( dim_date[full_date] )\nVAR lo = CALCULATE ( MIN ( fact_mto_application[submission_date] ), REMOVEFILTERS () )\nRETURN IF ( d >= lo && d <= TODAY (), 1, 0 )",
+          "formatString": "0"
+        }
+      ]
+    }
+  ]
+}
