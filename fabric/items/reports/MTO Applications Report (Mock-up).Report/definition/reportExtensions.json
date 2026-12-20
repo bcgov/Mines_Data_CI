@@ -74,7 +74,7 @@
         {
           "name": "MCO Sub",
           "dataType": "Text",
-          "expression": "VAR d = MIN ( MAX ( dim_date[full_date] ), TODAY () )\nRETURN \"Mineral and placer claim applications under the MCCF, \" & FORMAT ( MIN ( dim_date[full_date] ), \"d mmmm yyyy\" ) & \" to \" & FORMAT ( d, \"d mmmm yyyy\" ) & \". Dev test data, so the numbers do not match Metabase yet.\""
+          "expression": "VAR d = MIN ( MAX ( dim_date[full_date] ), TODAY () )\nVAR lo = CALCULATE ( MIN ( fact_mto_application[submission_date] ), REMOVEFILTERS () )\nVAR s = MAX ( MIN ( dim_date[full_date] ), lo )\nRETURN \"Mineral and placer claim applications under the MCCF, \" & FORMAT ( s, \"d mmmm yyyy\" ) & \" to \" & FORMAT ( d, \"d mmmm yyyy\" ) & \". Dev test data, so the numbers do not match Metabase yet.\""
         },
         {
           "name": "MCO RP Rec",
