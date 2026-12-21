@@ -99,13 +99,17 @@ jobs:
   terraform-quality:
     # NOTE: keep this name static — it must exactly match the required status
     # check context in the branch rulesets.
+    #
+    # No `environment:` here. The test and prod GitHub Environments only accept
+    # deployments from their own branches, so a job bound to them is rejected
+    # on every pull request into test or main. These checks (fmt, TFLint,
+    # validate, docs) need no credentials; the plan, which does, runs in the
+    # separate terraform-plan job below.
     name: Terraform Quality Checks
     runs-on: ubuntu-latest
     needs: [resolve-environment]
-    environment: ${{ needs.resolve-environment.outputs.env_name }}
 
     env:
-      TF_TOKEN_app_terraform_io: ${{ secrets.TF_CLOUD_TOKEN }}
       TF_ENV:     ${{ needs.resolve-environment.outputs.env_name }}
       TF_BACKEND: ${{ needs.resolve-environment.outputs.backend }}
 
@@ -171,6 +175,9 @@ jobs:
             echo "Formatting changes detected"
           fi
 
+      # No "[skip ci]" in these bot commits: when one is the PR's last commit,
+      # GitHub also skips the merge event, so Terraform Apply never runs.
+      # Pushes made with GITHUB_TOKEN don't start workflows anyway.
       - name: Commit and push format changes
         if: steps.fmt-changed.outputs.changed == 'true'
         run: |
@@ -180,7 +187,7 @@ jobs:
           git pull --rebase origin ${{ github.event.pull_request.head.ref }}
           git stash pop
           git add -u
-          git commit -m "fmt: auto-format Terraform files [skip ci]"
+          git commit -m "fmt: auto-format Terraform files"
           git push
 
       - name: Comment on PR (format)
@@ -225,9 +232,8 @@ jobs:
 
       - name: Terraform Init (artifacts)
         working-directory: build/artifacts
-        run: |
-          echo "Initialising Terraform (artifacts) with $TF_BACKEND backend..."
-          terraform init
+        # No backend: validate needs providers and modules, not state.
+        run: terraform init -backend=false
 
       - name: Terraform Init (modules)
         working-directory: build/modules
@@ -240,29 +246,6 @@ jobs:
       - name: Terraform Validate (modules)
         working-directory: build/modules
         run: terraform validate
-
-      # ── Plan ──────────────────────────────────────────────────────────────────
-
-      - name: Terraform Plan
-        working-directory: build/artifacts
-        env:
-          # Provider authentication — consumed directly by azurerm, azapi, and fabric providers
-          ARM_SUBSCRIPTION_ID: ${{ vars.ARM_SUBSCRIPTION_ID }}
-          ARM_TENANT_ID:       ${{ vars.ARM_TENANT_ID }}
-          ARM_CLIENT_ID:       ${{ vars.ARM_CLIENT_ID }}
-          ARM_CLIENT_SECRET:   ${{ secrets.ARM_CLIENT_SECRET }}
-          # Terraform input variables — populate var.* declarations in variables.tf
-          TF_VAR_ARM_SUBSCRIPTION_ID: ${{ vars.ARM_SUBSCRIPTION_ID }}
-          TF_VAR_ARM_TENANT_ID:       ${{ vars.ARM_TENANT_ID }}
-          TF_VAR_ARM_CLIENT_ID:       ${{ vars.ARM_CLIENT_ID }}
-          TF_VAR_ARM_CLIENT_SECRET:   ${{ secrets.ARM_CLIENT_SECRET }}
-          TF_VAR_ENVIRONMENT:         ${{ env.TF_ENV }}
-          TF_VAR_GITHUB_PAT:          ${{ secrets.GITHUB_PAT }}
-          # Optional: resolve Fabric capacity by display name (set per GitHub Environment)
-          TF_VAR_FABRIC_CAPACITY_NAME: ${{ vars.FABRIC_CAPACITY_NAME }}
-        run: |
-          echo "Planning for environment: $TF_ENV..."
-          terraform plan -input=false
 
       # ── Documentation ─────────────────────────────────────────────────────────
 
@@ -302,7 +285,7 @@ jobs:
           git pull --rebase origin ${{ github.event.pull_request.head.ref }}
           git stash pop
           git add -u
-          git commit -m "docs: auto-update Terraform documentation [skip ci]"
+          git commit -m "docs: auto-update Terraform documentation"
           git push
 
       - name: Comment on PR (docs)
@@ -333,3 +316,78 @@ jobs:
           echo "All Terraform quality checks passed"
           echo "Environment : $TF_ENV"
           echo "Backend     : $TF_BACKEND"
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # JOB 4: Terraform plan (dev only)
+  # Needs the environment's service principal, so it binds to the GitHub
+  # Environment. test and prod only accept deployments from their own branches,
+  # so on pull requests into test/main this job is skipped instead of failing;
+  # those environments are planned and applied by cd.yml after the merge.
+  # Not a required check.
+  # ─────────────────────────────────────────────────────────────────────────────
+  terraform-plan:
+    name: Terraform Plan
+    runs-on: ubuntu-latest
+    needs: [resolve-environment, terraform-quality]
+    if: needs.resolve-environment.outputs.env_name == 'dev'
+    environment: ${{ needs.resolve-environment.outputs.env_name }}
+
+    env:
+      TF_TOKEN_app_terraform_io: ${{ secrets.TF_CLOUD_TOKEN }}
+      TF_ENV:     ${{ needs.resolve-environment.outputs.env_name }}
+      TF_BACKEND: ${{ needs.resolve-environment.outputs.backend }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ vars.TF_VERSION || '1.11.4' }}
+
+      - name: Select providers file
+        working-directory: build/artifacts
+        run: |
+          if [[ "$TF_BACKEND" == "cloud" ]]; then
+            cp providers_cloud.tf.tpl providers.tf
+          else
+            cp providers_local.tf.tpl providers.tf
+          fi
+          sed -i "s/__ENV__/${TF_ENV}/g" providers.tf
+          terraform fmt providers.tf
+
+      - name: Terraform Init (artifacts)
+        working-directory: build/artifacts
+        run: |
+          echo "Initialising Terraform (artifacts) with $TF_BACKEND backend..."
+          terraform init
+
+      # ── Plan ──────────────────────────────────────────────────────────────────
+
+      - name: Terraform Plan
+        working-directory: build/artifacts
+        env:
+          # Provider authentication — consumed directly by azurerm, azapi, and fabric providers
+          ARM_SUBSCRIPTION_ID: ${{ vars.ARM_SUBSCRIPTION_ID }}
+          ARM_TENANT_ID:       ${{ vars.ARM_TENANT_ID }}
+          ARM_CLIENT_ID:       ${{ vars.ARM_CLIENT_ID }}
+          ARM_CLIENT_SECRET:   ${{ secrets.ARM_CLIENT_SECRET }}
+          # Terraform input variables — populate var.* declarations in variables.tf
+          TF_VAR_ARM_SUBSCRIPTION_ID: ${{ vars.ARM_SUBSCRIPTION_ID }}
+          TF_VAR_ARM_TENANT_ID:       ${{ vars.ARM_TENANT_ID }}
+          TF_VAR_ARM_CLIENT_ID:       ${{ vars.ARM_CLIENT_ID }}
+          TF_VAR_ARM_CLIENT_SECRET:   ${{ secrets.ARM_CLIENT_SECRET }}
+          TF_VAR_ENVIRONMENT:         ${{ env.TF_ENV }}
+          TF_VAR_GITHUB_PAT:          ${{ secrets.GITHUB_PAT }}
+          # Required variables without defaults (keep in step with cd.yml)
+          TF_VAR_mds_test_password:   ${{ secrets.MDS_PASSWORD }}
+          TF_VAR_mto_test_user:       ${{ secrets.MTO_USER }}
+          TF_VAR_mto_test_password:   ${{ secrets.MTO_PWD }}
+          # Optional: resolve Fabric capacity by display name (set per GitHub Environment)
+          TF_VAR_FABRIC_CAPACITY_NAME: ${{ vars.FABRIC_CAPACITY_NAME }}
+        run: |
+          echo "Planning for environment: $TF_ENV..."
+          terraform plan -input=false
