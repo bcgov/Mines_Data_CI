@@ -4786,3 +4786,89 @@ EXEC [app].[usp_upsert_pipeline_control]
     @load_frequency = NULL,
     @priority = 200,
     @dependency_on = NULL;
+
+-- -----------------------------------------------------------------------------
+-- MTO through the VNet data gateway (connection test).
+-- Same five tables and queries as pl_ingest_mto, run by pl_ingest_mto_gw against
+-- the MTO TEST database. source_system, target_schema and target_table all
+-- differ from the pl_ingest_mto rows on purpose:
+--   * the upsert matches on them, so equal values would take over the live rows
+--   * nb_bronze_load reads raw/parquet, so these files stay out of bronze
+--   * nb_silver_registry keeps one row per target_table
+-- -----------------------------------------------------------------------------
+EXEC [app].[usp_upsert_pipeline_control]
+    @pipeline_name = 'pl_ingest_mto_gw',
+    @source_system = 'MTOTEST',
+    @source_entity = 'MTA.MTA_TENURE',
+    @source_connection_string = 'nrcdb02.bcgov:1521/mtotest.nrs.bcgov',
+    @key_vault_url = 'https://mines-fabric-kv01.vault.azure.net/',
+    @target_schema = 'raw/parquet_gw_test',
+    @target_table = 'gwtest_MTA_TENURE',
+    @source_query_template = 'SELECT * FROM MTA.MTA_TENURE',
+    @watermark_column = 'TENURE_NUMBER_ID',
+    @primary_key = NULL,
+    @load_type = 'FULL',
+    @load_frequency = NULL,
+    @priority = 100,
+    @dependency_on = NULL;
+EXEC [app].[usp_upsert_pipeline_control]
+    @pipeline_name = 'pl_ingest_mto_gw',
+    @source_system = 'MTOTEST',
+    @source_entity = 'MTA.MTA_TENURE_EVENT_XREF',
+    @source_connection_string = 'nrcdb02.bcgov:1521/mtotest.nrs.bcgov',
+    @key_vault_url = 'https://mines-fabric-kv01.vault.azure.net/',
+    @target_schema = 'raw/parquet_gw_test',
+    @target_table = 'gwtest_MTA_TENURE_EVENT_XREF',
+    @source_query_template = 'SELECT * FROM MTA.MTA_TENURE_EVENT_XREF',
+    @watermark_column = 'TENURE_NUMBER_ID',
+    @primary_key = NULL,
+    @load_type = 'FULL',
+    @load_frequency = NULL,
+    @priority = 100,
+    @dependency_on = NULL;
+EXEC [app].[usp_upsert_pipeline_control]
+    @pipeline_name = 'pl_ingest_mto_gw',
+    @source_system = 'MTOTEST',
+    @source_entity = 'MTA.MTA_EVENT',
+    @source_connection_string = 'nrcdb02.bcgov:1521/mtotest.nrs.bcgov',
+    @key_vault_url = 'https://mines-fabric-kv01.vault.azure.net/',
+    @target_schema = 'raw/parquet_gw_test',
+    @target_table = 'gwtest_MTA_EVENT',
+    @source_query_template = 'SELECT * FROM MTA.MTA_EVENT',
+    @watermark_column = 'EVENT_NUMBER_ID',
+    @primary_key = NULL,
+    @load_type = 'FULL',
+    @load_frequency = NULL,
+    @priority = 100,
+    @dependency_on = NULL;
+EXEC [app].[usp_upsert_pipeline_control]
+    @pipeline_name = 'pl_ingest_mto_gw',
+    @source_system = 'MTOTEST',
+    @source_entity = 'MTA.MTA_TENURE_TYPE_CODE',
+    @source_connection_string = 'nrcdb02.bcgov:1521/mtotest.nrs.bcgov',
+    @key_vault_url = 'https://mines-fabric-kv01.vault.azure.net/',
+    @target_schema = 'raw/parquet_gw_test',
+    @target_table = 'gwtest_MTA_TENURE_TYPE_CODE',
+    @source_query_template = 'SELECT * FROM MTA.MTA_TENURE_TYPE_CODE',
+    @watermark_column = 'MTA_TENURE_TYPE_CODE',
+    @primary_key = NULL,
+    @load_type = 'FULL',
+    @load_frequency = NULL,
+    @priority = 100,
+    @dependency_on = NULL;
+EXEC [app].[usp_upsert_pipeline_control]
+    @pipeline_name = 'pl_ingest_mto_gw',
+    @source_system = 'MTOTEST',
+    @source_entity = 'MTA.MTA_APPLICATION',
+    @source_connection_string = 'nrcdb02.bcgov:1521/mtotest.nrs.bcgov',
+    @key_vault_url = 'https://mines-fabric-kv01.vault.azure.net/',
+    @target_schema = 'raw/parquet_gw_test',
+    @target_table = 'gwtest_mta_application',
+    @source_query_template = 'SELECT TO_CHAR(APPLICATION_ID) AS APPLICATION_ID, TO_CHAR(APPLICATION_STATUS_CODE) AS APPLICATION_STATUS_CODE, TO_CHAR(TENURE_NUMBER_ID) AS TENURE_NUMBER_ID, SUBMISSION_DATE
+FROM MTA.MTA_APPLICATION',
+    @watermark_column = '',
+    @primary_key = NULL,
+    @load_type = 'FULL',
+    @load_frequency = NULL,
+    @priority = 100,
+    @dependency_on = NULL;
