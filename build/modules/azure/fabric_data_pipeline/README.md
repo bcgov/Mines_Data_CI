@@ -129,6 +129,7 @@ No modules.
 | <a name="input_activity_timeout"></a> [activity\_timeout](#input\_activity\_timeout) | Timeout per Copy activity in d.HH:MM:SS format. | `string` | `"0.12:00:00"` | no |
 | <a name="input_description"></a> [description](#input\_description) | Description shown in the Fabric Portal. | `string` | `"Control table driven pipeline: PostgreSQL → Lakehouse raw files (parquet) with full logging"` | no |
 | <a name="input_display_name"></a> [display\_name](#input\_display\_name) | Display name shown in the Fabric Portal. | `string` | n/a | yes |
+| <a name="input_enable_staging"></a> [enable\_staging](#input\_enable\_staging) | Copy through Fabric workspace staging: source to staging, then staging to the Lakehouse. | `bool` | `false` | no |
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment name written to app.pipeline\_log (e.g. DEV, TEST, PROD). | `string` | `"DEV"` | no |
 | <a name="input_folder_id"></a> [folder\_id](#input\_folder\_id) | Fabric workspace folder ID where the Data Pipeline will be created. | `string` | n/a | yes |
 | <a name="input_lakehouse_id"></a> [lakehouse\_id](#input\_lakehouse\_id) | Artifact ID of the destination Fabric Lakehouse. | `string` | n/a | yes |
