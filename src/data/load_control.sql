@@ -304,7 +304,7 @@ EXEC [app].[usp_upsert_pipeline_control]
     @source_query_template = 'SELECT * FROM MTA.MTA_TENURE',
     @watermark_column = 'TENURE_NUMBER_ID',
     @primary_key = NULL,
-    @load_type = 'INCREMENTAL',
+    @load_type = 'FULL',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
@@ -1997,16 +1997,10 @@ EXEC [app].[usp_upsert_pipeline_control]
     @key_vault_url = 'https://mines-fabric-kv01.vault.azure.net/',
     @target_schema = 'raw/parquet',
     @target_table = 'MTA_TENURE_EVENT_XREF',
-    @source_query_template = '
-SELECT *
-FROM MTA.MTA_TENURE t
-INNER JOIN MTA.MTA_TENURE_EVENT_XREF x
-    ON t.TENURE_NUMBER_ID = x.TENURE_NUMBER_ID
-INNER JOIN MTA.MTA_EVENT e
-    ON x.EVENT_NUMBER_ID = e.EVENT_NUMBER_ID',
+    @source_query_template = 'SELECT * FROM MTA.MTA_TENURE_EVENT_XREF',
     @watermark_column = 'TENURE_NUMBER_ID',
     @primary_key = NULL,
-    @load_type = 'INCREMENTAL',
+    @load_type = 'FULL',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
@@ -2056,7 +2050,7 @@ EXEC [app].[usp_upsert_pipeline_control]
     @source_query_template = 'SELECT * FROM MTA.MTA_EVENT',
     @watermark_column = 'EVENT_NUMBER_ID',
     @primary_key = NULL,
-    @load_type = 'INCREMENTAL',
+    @load_type = 'FULL',
     @load_frequency = NULL,
     @priority = 100,
     @dependency_on = NULL;
