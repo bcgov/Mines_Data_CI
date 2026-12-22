@@ -87,9 +87,15 @@ locals {
   # ── Dataset settings ───────────────────────────────────────────────────────
 
   # Splits source_entity like public.standard_permit_conditions into schema/table.
+  # Source connector. PostgreSql is the default (MDS). Oracle is for MTO, so the
+  # query from the control table is what runs, not a plain table read.
+  source_activity_type = var.source_type == "Oracle" ? "OracleSource" : "PostgreSqlSource"
+  source_dataset_type  = var.source_type == "Oracle" ? "OracleTable" : "PostgreSqlTable"
+  source_query_key     = var.source_type == "Oracle" ? "oracleReaderQuery" : "query"
+
   postgres_dataset = {
     annotations = []
-    type        = "PostgreSqlTable"
+    type        = local.source_dataset_type
     schema      = []
 
     typeProperties = {
@@ -174,10 +180,10 @@ locals {
 
       typeProperties = {
         source = {
-          type         = "PostgreSqlSource"
+          type         = local.source_activity_type
           queryTimeout = "02:00:00"
 
-          query = {
+          (local.source_query_key) = {
             value = "@concat('SELECT COALESCE(TO_CHAR(MAX(', item().watermark_column, '), ''YYYY-MM-DD HH24:MI:SS''), '''') AS max_watermark, COUNT(*) AS row_count FROM ', item().source_entity, ' WHERE ', item().watermark_column, ' >= ''', ${local.expr_from_effective}, ''' AND ', item().watermark_column, ' < ''', ${local.expr_to_effective}, '''')"
             type  = "Expression"
           }
@@ -207,10 +213,10 @@ locals {
 
       typeProperties = {
         source = {
-          type         = "PostgreSqlSource"
+          type         = local.source_activity_type
           queryTimeout = "02:00:00"
 
-          query = {
+          (local.source_query_key) = {
             value = "@if(and(contains(toLower(coalesce(item().source_query_template, '')), '@from_date'), contains(toLower(coalesce(item().source_query_template, '')), '@to_date')), replace(replace(item().source_query_template, '@from_date', ${local.expr_from_effective}), '@to_date', ${local.expr_to_effective}), concat(coalesce(item().source_query_template, concat('SELECT * FROM ', item().source_entity)), if(contains(toLower(coalesce(item().source_query_template, '')), ' where '), ' AND ', ' WHERE '), item().watermark_column, ' >= ''', ${local.expr_from_effective}, ''' AND ', item().watermark_column, ' < ''', ${local.expr_to_effective}, ''''))"
             type  = "Expression"
           }
@@ -342,10 +348,10 @@ locals {
 
       typeProperties = {
         source = {
-          type         = "PostgreSqlSource"
+          type         = local.source_activity_type
           queryTimeout = "02:00:00"
 
-          query = {
+          (local.source_query_key) = {
             value = "@if(empty(coalesce(item().source_query_template, '')), concat('SELECT * FROM ', item().source_entity), replace(replace(item().source_query_template, '@from_date', ${local.expr_from_effective}), '@to_date', ${local.expr_to_effective}))"
             type  = "Expression"
           }
