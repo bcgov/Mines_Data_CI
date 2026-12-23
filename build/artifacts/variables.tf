@@ -112,7 +112,7 @@ variable "GATEWAY_ADMINS" {
 variable "PURVIEW_ADMINS" {
   description = "Entra object IDs granted Root Collection Admin on the Purview account. Leave empty to reuse WORKSPACE_OWNERS — set this only when the two lists need to diverge."
   type        = list(string)
-  default     = []
+  default     = ["19cb2a65-1dd6-482f-b488-77df57de4902"]
 }
 
 # ── Networking (Fabric VNet data gateway) ────────────────────────────────────
