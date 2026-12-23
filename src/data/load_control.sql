@@ -5022,3 +5022,60 @@ FROM MTA.MTA_APPLICATION',
     @priority = 100,
     @dependency_on = NULL;
 GO
+-- Three more MTO tables for the MTO Applications report (same queries as the dev control table).
+-- MTA.MTA_APPLICATION_STATUS_CODE: status names
+EXEC [app].[usp_upsert_pipeline_control]
+    @pipeline_name = 'pl_ingest_mto',
+    @source_system = 'MTOPROD',
+    @source_entity = 'MTA.MTA_APPLICATION_STATUS_CODE',
+    @source_connection_string = 'nrkdb02.bcgov:1521/mtoprod.nrs.bcgov',
+    @key_vault_url = 'https://mines-fabric-kv01.vault.azure.net/',
+    @target_schema = 'raw/parquet',
+    @target_table = 'mta_application_status_code',
+    @source_query_template = 'SELECT APPLICATION_STATUS_CODE, DESCRIPTION, EFFECTIVE_DATE, EXPIRY_DATE, PENDING_STATUS_IND,
+       TOOLTIP_DESCRIPTION, SELECTION_ORDER
+FROM MTA.MTA_APPLICATION_STATUS_CODE',
+    @watermark_column = '',
+    @primary_key = NULL,
+    @load_type = 'FULL',
+    @load_frequency = NULL,
+    @priority = 100,
+    @dependency_on = NULL;
+GO
+-- MTA.MTA_APPLI_EVENT: status changes per application
+EXEC [app].[usp_upsert_pipeline_control]
+    @pipeline_name = 'pl_ingest_mto',
+    @source_system = 'MTOPROD',
+    @source_entity = 'MTA.MTA_APPLI_EVENT',
+    @source_connection_string = 'nrkdb02.bcgov:1521/mtoprod.nrs.bcgov',
+    @key_vault_url = 'https://mines-fabric-kv01.vault.azure.net/',
+    @target_schema = 'raw/parquet',
+    @target_table = 'mta_appli_event',
+    @source_query_template = 'SELECT EVENT_NUMBER_ID, APPLICATION_STATUS_CODE_NEW, APPLICATION_STATUS_CODE_OLD, TERMS_AND_CONDITIONS,
+       APPLICATION_ID
+FROM MTA.MTA_APPLI_EVENT',
+    @watermark_column = '',
+    @primary_key = NULL,
+    @load_type = 'FULL',
+    @load_frequency = NULL,
+    @priority = 100,
+    @dependency_on = NULL;
+GO
+-- MTA.MTA_CLIENT_TENURE_XREF: client to tenure link
+EXEC [app].[usp_upsert_pipeline_control]
+    @pipeline_name = 'pl_ingest_mto',
+    @source_system = 'MTOPROD',
+    @source_entity = 'MTA.MTA_CLIENT_TENURE_XREF',
+    @source_connection_string = 'nrkdb02.bcgov:1521/mtoprod.nrs.bcgov',
+    @key_vault_url = 'https://mines-fabric-kv01.vault.azure.net/',
+    @target_schema = 'raw/parquet',
+    @target_table = 'mta_client_tenure_xref',
+    @source_query_template = 'SELECT TENURE_NUMBER_ID, CLIENT_NUMBER_ID, TENURE_PERCENTAGE
+FROM MTA.MTA_CLIENT_TENURE_XREF',
+    @watermark_column = '',
+    @primary_key = NULL,
+    @load_type = 'FULL',
+    @load_frequency = NULL,
+    @priority = 100,
+    @dependency_on = NULL;
+GO
