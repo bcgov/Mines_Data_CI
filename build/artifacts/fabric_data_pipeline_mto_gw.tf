@@ -28,4 +28,8 @@ module "pipeline_raw_to_bronze_mto_gw" {
   lakehouse_name  = module.fabric_lakehouse_01.lakehouse_name
   lakehouse_id    = module.fabric_lakehouse_01.lakehouse_id
   parallel_copies = 10
+
+  # Two hops: the gateway copies MTO to workspace staging, then a second hop
+  # writes the parquet to the Lakehouse. Workspace staging times out at 60 minutes.
+  enable_staging = true
 }

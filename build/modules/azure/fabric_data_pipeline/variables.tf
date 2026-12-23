@@ -90,6 +90,12 @@ variable "parallel_copies" {
   default     = 10
 }
 
+variable "enable_staging" {
+  type        = bool
+  description = "Copy through Fabric workspace staging: source to staging, then staging to the Lakehouse."
+  default     = false
+}
+
 variable "activity_timeout" {
   type        = string
   description = "Timeout per Copy activity in d.HH:MM:SS format."

@@ -250,7 +250,7 @@ locals {
         }
 
         sink          = local.sink_parquet
-        enableStaging = false
+        enableStaging = var.enable_staging
       }
     },
 
@@ -385,7 +385,7 @@ locals {
         }
 
         sink          = local.sink_parquet
-        enableStaging = false
+        enableStaging = var.enable_staging
       }
     },
 
