@@ -82,6 +82,10 @@ GOLD_BUILD = [
     _node("fact_now_tracking", "reload_fact", "full", business_keys="now_application_id"),
     _node("fact_now_stage", "reload_fact", "full", business_keys="application_progress_id"),
     _node("fact_now_delay", "reload_fact", "full", business_keys="now_application_delay_id"),
+    # MTO Executive Summary (Metabase dashboard 32, MCCF applications) - added 2026-12-17
+    _node("fact_mto_application", "reload_fact", "full", business_keys="application_id"),
+    _node("fact_mto_application_status", "reload_fact", "full",
+          business_keys="application_id,status_code,status_start_date"),
 ]
 
 # DAG edges: node -> parent nodes (must finish first). Roots are omitted.
