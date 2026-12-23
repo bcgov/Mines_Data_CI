@@ -3,9 +3,9 @@
   "name": "mdp_inc_status",
   "position": {
     "x": 1308,
-    "y": 538,
+    "y": 534,
     "z": 62000,
-    "height": 44,
+    "height": 62,
     "width": 540,
     "tabOrder": 62000
   },
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Now live",
+                    "value": "587",
                     "textStyle": {
-                      "fontSize": "26px",
-                      "color": "#55595F",
-                      "fontWeight": "600",
+                      "fontSize": "46px",
+                      "color": "#013366",
+                      "fontWeight": "bold",
                       "fontFamily": "Arial"
                     }
                   }
