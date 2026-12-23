@@ -3,9 +3,9 @@
   "name": "mdp_inc_status_note",
   "position": {
     "x": 1308,
-    "y": 588,
+    "y": 596,
     "z": 63000,
-    "height": 60,
+    "height": 28,
     "width": 552,
     "tabOrder": 63000
   },
@@ -19,10 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "The new Incidents report is live. Open it for this year's incidents, dangerous occurrences, injuries and investigation reports.",
+                    "value": "incidents since 1 April, 22% more than this point last year",
                     "textStyle": {
-                      "fontSize": "15px",
-                      "color": "#55595F",
+                      "fontSize": "16px",
+                      "color": "#1F2328",
+                      "fontWeight": "600",
                       "fontFamily": "Arial"
                     }
                   }
