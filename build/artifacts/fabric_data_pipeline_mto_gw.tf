@@ -20,7 +20,7 @@ module "pipeline_raw_to_bronze_mto_gw" {
   pipeline_name_param_default = "pl_ingest_mto_gw"
 
   source_type          = "Oracle"
-  source_connection_id = module.postgres_mto_test_connection.connection_id
+  source_connection_id = module.mto_test_gw01_connection.connection_id
 
   warehouse_connection_id = var.WAREHOUSE_CONNECTION_ID
   sink_warehouse_name     = module.fabric_warehouse_01.warehouse.display_name
